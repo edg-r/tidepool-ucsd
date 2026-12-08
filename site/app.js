@@ -6,7 +6,7 @@
    Every Submit, Suggest-an-edit, and Report link opens a new issue there.
 ---------------------------------------------------------------- */
 const CONFIG = {
-  GITHUB_REPO: 'OWNER/REPO',
+  GITHUB_REPO: 'edg-r/tidepool-ucsd',
   DATA_URL: 'opportunities.json',
   SITE_NAME: 'Tidepool',
   MAX_ISSUE_URL: 7500, // GitHub rejects very long URLs; past this we offer copy-and-paste

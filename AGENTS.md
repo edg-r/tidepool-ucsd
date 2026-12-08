@@ -24,5 +24,6 @@ Out of scope: ordinary hourly jobs, TA/reader/tutor hiring, staff jobs, unpaid v
 
 ## Name and repository
 - Name: Tidepool (Edgar approved 2026-12-08).
-- Repository: https://github.com/edg-r/tidepool-ucsd (private, branch `main`).
-- `site/app.js` `CONFIG.GITHUB_REPO` stays `OWNER/REPO` while the repo is private: the public cannot open issues on a private repo, so submissions need a public repo or another intake (for example a form).
+- Repository: https://github.com/edg-r/tidepool-ucsd (public since 2026-12-08, Edgar's call "for now"; branch `main`).
+- Live site: GitHub Pages, deployed from `site/` by `.github/workflows/pages.yml` on every push to `main`.
+- Submissions arrive as issues on this repo with labels `submission`, `edit`, `report`.
