@@ -21,3 +21,8 @@ Out of scope: ordinary hourly jobs, TA/reader/tutor hiring, staff jobs, unpaid v
 - `site/`: static site (HTML, CSS, JS, no build step required). Reads `opportunities.json`.
 - Create, update, delete happen through moderation: the site's "Submit" and "Suggest an edit" and "Report closed" actions open a pre-filled GitHub issue. A maintainer merges changes into the data files. No public write backend.
 - Deploying publicly is outward-facing: get Edgar's approval first.
+
+## Name and repository
+- Name: Tidepool (Edgar approved 2026-12-08).
+- Repository: https://github.com/edg-r/tidepool-ucsd (private, branch `main`).
+- `site/app.js` `CONFIG.GITHUB_REPO` stays `OWNER/REPO` while the repo is private: the public cannot open issues on a private repo, so submissions need a public repo or another intake (for example a form).
