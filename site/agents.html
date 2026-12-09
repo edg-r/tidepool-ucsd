@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Connect Tidepool to an assistant</title>
-  <!-- On GitHub Pages this guide and the stylesheet are in the same directory. -->
-  <link rel="stylesheet" href="../styles.css" onerror="this.onerror = null; this.href = './styles.css'">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Young+Serif&display=swap">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <p><a href="./">Tidepool</a></p>
+  <main id="main"><div class="wrap"><section class="prose">
+    <p><a href="./">Back to Tidepool</a></p>
     <h1>Connect Tidepool to an assistant</h1>
     <p>Search UC San Diego student funding from Claude, ChatGPT, or Cursor using Tidepool's read-only Model Context Protocol (MCP) server.</p>
-    <p>Server URL <code id="mcp-endpoint"></code></p>
+    <p>Server URL: <code id="mcp-endpoint"></code> <button type="button" id="copy-endpoint">Copy</button></p>
     <p id="deployment-status" hidden>The address is a placeholder until the server is deployed. You can browse the <a href="./opportunities.json">public data</a> now.</p>
     <noscript><p>Enable JavaScript to display the server address and Cursor configuration.</p></noscript>
 
@@ -28,12 +29,14 @@
 
     <p>Try asking “What funding can I apply for as an international doctoral student before March?”</p>
     <p>Confirm eligibility and deadlines on the official source before applying. Tidepool is independent and not affiliated with UC San Diego.</p>
-  </main>
+  </section></div></main>
   <script>
-    // TODO: Replace this placeholder with the deployed Worker URL.
-    const MCP_ENDPOINT = "https://tidepool-mcp.<account>.workers.dev/mcp";
+    const MCP_ENDPOINT = "https://tidepool-mcp.edgar-agunias.workers.dev/mcp";
     document.getElementById("mcp-endpoint").textContent = MCP_ENDPOINT;
     document.getElementById("deployment-status").hidden = !MCP_ENDPOINT.includes("<account>");
+    document.getElementById("copy-endpoint").addEventListener("click", (e) => {
+      navigator.clipboard.writeText(MCP_ENDPOINT).then(() => { e.target.textContent = "Copied"; }, () => {});
+    });
     document.getElementById("cursor-config").textContent = JSON.stringify({
       mcpServers: { tidepool: { url: MCP_ENDPOINT } },
     }, null, 2);

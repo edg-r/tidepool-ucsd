@@ -27,3 +27,9 @@ Out of scope: ordinary hourly jobs, TA/reader/tutor hiring, staff jobs, unpaid v
 - Repository: https://github.com/edg-r/tidepool-ucsd (public since 2026-12-08, Edgar's call "for now"; branch `main`).
 - Live site: GitHub Pages, deployed from `site/` by `.github/workflows/pages.yml` on every push to `main`.
 - Submissions arrive as issues on this repo with labels `submission`, `edit`, `report`.
+
+## AI connector (MCP)
+- `mcp/`: read-only Model Context Protocol server, a Cloudflare Worker on Edgar's account (signed in through `npx wrangler login`).
+- Live endpoint: https://tidepool-mcp.edgar-agunias.workers.dev/mcp (deployed 2026-12-08). It reads the live `opportunities.json` from GitHub Pages and caches it for an hour, so data updates need no redeploy.
+- Redeploy code changes: `cd mcp && npx wrangler deploy`. Test: `node test/smoke.mjs <endpoint>`.
+- Student guide: `site/agents.html`; agent summary: `site/llms.txt`.

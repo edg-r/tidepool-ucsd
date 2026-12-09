@@ -18,7 +18,7 @@ For a date range, compare dated records using the deadline field (YYYY-MM-DD), a
 
 ## Model Context Protocol (MCP)
 
-The planned Streamable HTTP endpoint is https://tidepool-mcp.<account>.workers.dev/mcp (deployment placeholder). The server offers search_opportunities, get_opportunity, upcoming_deadlines, and list_filters, plus the find_funding_for_me prompt.
+The Streamable HTTP endpoint is https://tidepool-mcp.edgar-agunias.workers.dev/mcp. The server offers search_opportunities, get_opportunity, upcoming_deadlines, and list_filters, plus the find_funding_for_me prompt.
 
 ## Verification
 
