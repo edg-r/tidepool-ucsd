@@ -1,2 +1,5 @@
 .DS_Store
 __pycache__/
+/site/o/
+/site/sitemap.xml
+/site/robots.txt

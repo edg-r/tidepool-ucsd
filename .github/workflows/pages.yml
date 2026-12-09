@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Build static listing pages
+        run: python3 scripts/build_pages.py site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

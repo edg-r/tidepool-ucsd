@@ -975,11 +975,26 @@ function factRow(label, value) {
 }
 const yesNo = (b, yes = 'Yes', no = 'No') => (b === true ? yes : b === false ? no : null);
 
+let clearDetailCanonical;
+
 function renderDetail(id) {
+  clearDetailCanonical?.();
   shellView = null;
   const r = INDEX.get(id);
   if (!r) return renderNotFound();
   document.title = `${plainTitle(r.title)} · ${CONFIG.SITE_NAME}`;
+  const canonical = $('link[rel="canonical"]') || document.createElement('link');
+  const previousHref = canonical.getAttribute('href');
+  canonical.rel = 'canonical';
+  canonical.href = `https://edg-r.github.io/tidepool-ucsd/o/${encodeURIComponent(r.id)}/`;
+  if (!canonical.isConnected) document.head.append(canonical);
+  clearDetailCanonical = () => {
+    window.removeEventListener('hashchange', clearDetailCanonical);
+    clearDetailCanonical = undefined;
+    if (previousHref === null) canonical.remove();
+    else canonical.setAttribute('href', previousHref);
+  };
+  window.addEventListener('hashchange', clearDetailCanonical, { once: true });
   const d = r._deadline;
   const dl = d
     ? `${esc(fmtDate(d, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}${d >= TODAY ? ` <span class="${daysUntil(d) <= 7 ? 'req' : ''}">(closes in ${daysUntil(d)} ${daysUntil(d) === 1 ? 'day' : 'days'})</span>` : ' (passed)'}`
