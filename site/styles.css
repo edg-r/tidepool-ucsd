@@ -297,19 +297,42 @@ main:focus { outline: none; }
 .tide { margin: 26px 0 0; }
 .tide__caption { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; font-size: var(--step--1); color: var(--ink-2); margin-bottom: 6px; }
 .tide__caption strong { color: var(--ink); font-family: var(--font-display); font-weight: 400; font-size: var(--step-1); }
-.tide__plot { position: relative; height: 84px; }
+/* Tide prediction chart: datum line, height gridlines, a half-cosine water curve,
+   labelled high and low tides, and a "Today" marker. Labels are HTML over a stretched SVG
+   so the text never distorts. */
+.tide__plot { position: relative; height: 150px; margin-left: 22px; }
 .tide__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.tide__area { fill: var(--aqua); opacity: 0.45; }
+.tide__water-top { stop-color: var(--aqua); stop-opacity: 0.6; }
+.tide__water-bottom { stop-color: var(--aqua); stop-opacity: 0.12; }
+.tide__area { fill: url(#tide-water); }
 .tide__line { fill: none; stroke: var(--deep); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.tide__grid { stroke: rgba(var(--shadow), 0.14); stroke-width: 1; stroke-dasharray: 1 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tide__grid--datum { stroke: rgba(var(--shadow), 0.45); stroke-dasharray: none; stroke-width: 1.5; }
+.tide__tick { stroke: rgba(var(--shadow), 0.07); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .tide__now { stroke: var(--coral-ink); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.tide__months { list-style: none; margin: 0; padding: 4px 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-top: 2px solid rgba(var(--shadow), 0.25); }
+.tide__axis { position: absolute; transform: translate(calc(-100% - 6px), -50%); font: 600 0.6875rem/1 ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tide__dot, .tide__now-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%); }
+.tide__dot { background: var(--deep); box-shadow: 0 0 0 2.5px var(--shallows); }
+.tide__dot--low { background: var(--shallows); border: 2px solid var(--deep); }
+.tide__now-dot { width: 11px; height: 11px; background: var(--coral-ink); box-shadow: 0 0 0 3px var(--shallows); }
+.tide__now-label { position: absolute; transform: translate(-50%, -100%); padding-bottom: 2px; font-size: 0.6875rem; font-weight: 700; color: var(--coral-ink); white-space: nowrap; }
+.tide__turn { position: absolute; white-space: nowrap; font-size: 0.75rem; line-height: 1; color: var(--ink-2); transform: translate(-50%, calc(-100% - 9px)); }
+.tide__turn--low { transform: translate(-50%, 10px); }
+.tide__turn b { font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 0.875rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) {
+  .tide__turn { font-size: 0.625rem; }
+  .tide__turn b { font-size: 0.75rem; }
+}
+.tide__months { list-style: none; margin: 0 0 0 22px; padding: 4px 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-top: 2px solid rgba(var(--shadow), 0.25); }
 .tide__months a { display: block; text-align: center; padding: 6px 0 4px; text-decoration: none; color: var(--ink-2); font-size: 0.75rem; line-height: 1.2; border-radius: 12px; }
 .tide__months a:hover { background: rgba(var(--shadow), 0.08); color: var(--ink); }
 .tide__months .n { display: block; font-weight: 700; font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: var(--step-0); color: var(--ink); font-variant-numeric: tabular-nums; }
 .tide__months .n.zero { color: var(--ink-2); opacity: 0.7; }
 @media (prefers-reduced-motion: no-preference) {
-  .tide__svg.rise { animation: rise 1.4s cubic-bezier(.2, .7, .2, 1) both; transform-origin: 50% 100%; }
+  .tide__plot.rise .tide__svg { animation: rise 1.4s cubic-bezier(.2, .7, .2, 1) both; transform-origin: 50% 100%; }
+  .tide__plot.rise .tide__turn, .tide__plot.rise .tide__dot, .tide__plot.rise .tide__now-dot { animation: surface 0.6s ease-out 1.1s both; }
   @keyframes rise { from { transform: scaleY(0.1); } to { transform: scaleY(1); } }
+  @keyframes surface { from { opacity: 0; } to { opacity: 1; } }
 }
 
 /* ---------- Browse layout ---------- */
@@ -403,7 +426,20 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
   transition: transform 0.3s cubic-bezier(.3, .7, .3, 1), box-shadow 0.3s;
 }
 .stone:hover { transform: translateY(-3px); box-shadow: inset 0 2px 0 var(--rim-light), inset 0 -12px 20px -12px rgba(var(--shadow), 0.2), 0 0 0 1px var(--stone-line), 0 26px 32px -22px rgba(var(--shadow), 0.8); }
-.stone:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.stone:has(h3 a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* Picked from the pool: the stone rises toward you and a ring spreads across the water. */
+.stone.is-surfacing {
+  transform: translateY(-8px) scale(1.015);
+  box-shadow: inset 0 2px 0 var(--rim-light), inset 0 -12px 20px -12px rgba(var(--shadow), 0.2), 0 0 0 2px var(--deep), 0 34px 40px -24px rgba(var(--shadow), 0.85);
+  transition: transform 0.6s cubic-bezier(.2, .9, .3, 1.2), box-shadow 0.6s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stone.is-surfacing::before {
+    content: ""; position: absolute; inset: -6px; border-radius: inherit; pointer-events: none;
+    border: 2px solid var(--aqua); animation: surface-ring 1.6s ease-out 0.35s 2 both;
+  }
+  @keyframes surface-ring { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.06, 1.25); } }
+}
 .stone > svg { width: 48px; height: 48px; grid-row: span 2; margin-top: 2px; }
 .stone h3 { font-size: var(--step-1); line-height: 1.22; }
 .stone h3 a { color: var(--ink); text-decoration: none; }

@@ -247,7 +247,7 @@ function card(r) {
   const verified = parseISO(r.last_verified);
   const size = stoneSize(r);
   const cls = `stone stone--${size} sh-${r._h % 6} x-${(r._h >>> 4) % 4} t-${CATEGORY[r.category] ? r.category : 'any'}`;
-  return `<li class="${cls}">
+  return `<li class="${cls}" data-id="${esc(r.id)}">
     ${glyph(r.category)}
     <div class="stone__body">
       <h3><a href="#/o/${encodeURIComponent(r.id)}">${esc(r.title)}</a></h3>
@@ -282,29 +282,82 @@ function monthBuckets(list) {
   return { buckets, undated };
 }
 
-function tidePath(counts, W, H) {
-  const max = Math.max(1, ...counts);
-  const pad = 8;
-  const pts = counts.map((c, i) => [((i + 0.5) / counts.length) * W, H - pad - (c / max) * (H - pad * 2.4)]);
-  const ext = [[0, pts[0][1]], ...pts, [W, pts[pts.length - 1][1]]];
-  let d = `M${ext[0][0]},${ext[0][1]}`;
+/* Tide prediction chart. Each month is a reading; between readings the water moves on a
+   half-cosine, which gives the slack-water turns of a real tide curve. Peaks are high
+   tides, troughs low tides, and the zero line is the chart datum. */
+const TIDE = { W: 1200, H: 150, top: 30, bottom: 26 };
+function tideY(c, max) {
+  return TIDE.H - TIDE.bottom - (c / max) * (TIDE.H - TIDE.top - TIDE.bottom);
+}
+function tideX(i, n) { return ((i + 0.5) / n) * TIDE.W; }
+
+function tidePath(counts, max) {
+  const n = counts.length;
+  const pts = counts.map((c, i) => [tideX(i, n), tideY(c, max)]);
+  const ext = [[0, pts[0][1]], ...pts, [TIDE.W, pts[n - 1][1]]];
+  let d = `M0,${ext[0][1].toFixed(1)}`;
   for (let i = 0; i < ext.length - 1; i++) {
-    const p0 = ext[i - 1] || ext[i], p1 = ext[i], p2 = ext[i + 1], p3 = ext[i + 2] || p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += ` C${c1[0].toFixed(1)},${Math.min(H, c1[1]).toFixed(1)} ${c2[0].toFixed(1)},${Math.min(H, c2[1]).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    const [x0, y0] = ext[i], [x1, y1] = ext[i + 1];
+    for (let s = 1; s <= 16; s++) {
+      const t = s / 16, e = (1 - Math.cos(Math.PI * t)) / 2;
+      d += ` L${(x0 + (x1 - x0) * t).toFixed(1)},${(y0 + (y1 - y0) * e).toFixed(1)}`;
+    }
   }
-  return { line: d, area: `${d} L${W},${H} L0,${H} Z` };
+  return { line: d, area: `${d} L${TIDE.W},${TIDE.H} L0,${TIDE.H} Z` };
+}
+
+/* High and low tides: turning points of the monthly counts (first month of a plateau). */
+function tideTurns(counts) {
+  const turns = [];
+  let dir = 0;
+  for (let i = 0; i < counts.length - 1; i++) {
+    const step = Math.sign(counts[i + 1] - counts[i]);
+    if (!step) continue;
+    if (dir && step !== dir) {
+      let j = i;
+      while (j > 0 && counts[j - 1] === counts[i]) j--;
+      turns.push({ i: j, kind: dir > 0 ? 'high' : 'low' });
+    }
+    if (!dir && turns.length === 0 && step < 0) {
+      let j = i;
+      while (j > 0 && counts[j - 1] === counts[i]) j--;
+      turns.push({ i: j, kind: 'high' });
+    }
+    dir = step;
+  }
+  const last = counts.length - 1;
+  if (dir > 0) {
+    let j = last;
+    while (j > 0 && counts[j - 1] === counts[last]) j--;
+    turns.push({ i: j, kind: 'high' });
+  }
+  return turns.filter((t) => t.kind === 'low' || counts[t.i] > 0);
 }
 
 function tideChart(list, animate) {
   const { buckets } = monthBuckets(list);
   const counts = buckets.map((b) => b.items.length);
   const total = counts.reduce((a, b) => a + b, 0);
-  const W = 1200, H = 84;
-  const { line, area } = tidePath(counts, W, H);
+  const W = TIDE.W, H = TIDE.H, n = counts.length;
+  const peak = Math.max(1, ...counts);
+  const max = peak <= 4 ? 4 : Math.ceil(peak / 4) * 4;
+  const { line, area } = tidePath(counts, max);
   const dayFrac = (TODAY.getDate() - 1) / new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0).getDate();
   const nowX = (dayFrac / 12) * W;
+  const pct = (x, y) => `left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`;
+  const grid = [0, max / 2, max].map((v) => {
+    const y = tideY(v, max);
+    return `<line class="tide__grid${v === 0 ? ' tide__grid--datum' : ''}" x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+  }).join('') + counts.map((_, i) => `<line class="tide__tick" x1="${(i / n * W).toFixed(1)}" x2="${(i / n * W).toFixed(1)}" y1="${TIDE.top - 8}" y2="${H}"/>`).join('');
+  const axis = [max, max / 2, 0].map((v) => `<span class="tide__axis" style="${pct(0, tideY(v, max))}">${v}</span>`).join('');
+  const turns = tideTurns(counts).map(({ i, kind }) => {
+    const x = tideX(i, n), y = tideY(counts[i], max);
+    const word = kind === 'high' ? 'High' : 'Low';
+    return `<span class="tide__dot tide__dot--${kind}" style="${pct(x, y)}"></span><span class="tide__turn tide__turn--${kind}" style="${pct(x, y)}">${word} <b>${counts[i]}</b></span>`;
+  }).join('');
+  // Water level at today's spot: flat before the first reading, then easing toward month two.
+  const t = Math.max(0, dayFrac - 0.5), ease = (1 - Math.cos(Math.PI * t)) / 2;
+  const nowY = tideY(counts[0] + ((counts[1] ?? counts[0]) - counts[0]) * ease, max);
   const months = buckets.map((b) => {
     const n = b.items.length;
     const label = `${MONTHS[b.date.getMonth()]} ${b.date.getFullYear()}: ${n} ${n === 1 ? 'deadline' : 'deadlines'}`;
@@ -312,12 +365,18 @@ function tideChart(list, animate) {
   }).join('');
   return `<figure class="tide" aria-labelledby="tide-cap">
     <figcaption class="tide__caption" id="tide-cap"><span><strong>${total} ${total === 1 ? 'deadline' : 'deadlines'}</strong> in the next 12 months</span><span>Recurring awards sit on last cycle's date</span></figcaption>
-    <div class="tide__plot" aria-hidden="true">
-      <svg class="tide__svg${animate ? ' rise' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" focusable="false">
+    <div class="tide__plot${animate ? ' rise' : ''}" aria-hidden="true">
+      <svg class="tide__svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" focusable="false">
+        <defs><linearGradient id="tide-water" x1="0" x2="0" y1="0" y2="1"><stop offset="0" class="tide__water-top"/><stop offset="1" class="tide__water-bottom"/></linearGradient></defs>
+        ${grid}
         <path class="tide__area" d="${area}"/>
         <path class="tide__line" d="${line}"/>
-        <line class="tide__now" x1="${nowX.toFixed(1)}" x2="${nowX.toFixed(1)}" y1="0" y2="${H}"/>
+        <line class="tide__now" x1="${nowX.toFixed(1)}" x2="${nowX.toFixed(1)}" y1="${TIDE.top - 14}" y2="${H}"/>
       </svg>
+      ${axis}
+      <span class="tide__now-dot" style="${pct(nowX, nowY)}"></span>
+      <span class="tide__now-label" style="${pct(nowX, TIDE.top - 14)}">Today</span>
+      ${turns}
     </div>
     <ol class="tide__months">${months}</ol>
   </figure>`;
@@ -527,8 +586,29 @@ function bindPool() {
     const c = e.target.closest('.critter');
     pool.querySelectorAll('.critter.is-open').forEach((x) => { if (x !== c) x.classList.remove('is-open'); });
     if (!c) return;
-    if (lastPointer === 'touch' && !c.classList.contains('is-open')) { e.preventDefault(); c.classList.add('is-open'); }
+    if (lastPointer === 'touch' && !c.classList.contains('is-open')) { e.preventDefault(); c.classList.add('is-open'); return; }
+    // Opening a creature scrolls down to its stone in the list and lifts it up, instead of
+    // leaving the page. If the stone is filtered out or the calendar is showing, open the listing.
+    const id = decodeURIComponent(c.getAttribute('href').replace(/^#\/o\//, ''));
+    const stone = [...document.querySelectorAll('.stone[data-id]')].find((s) => s.dataset.id === id);
+    if (!stone) return;
+    e.preventDefault();
+    c.classList.remove('is-open');
+    surfaceStone(stone);
   });
+}
+
+function surfaceStone(stone) {
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.stone.is-surfacing').forEach((s) => s.classList.remove('is-surfacing'));
+  stone.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+  void stone.offsetWidth; // restart the lift if the same stone is picked twice
+  stone.classList.add('is-surfacing');
+  const link = stone.querySelector('h3 a');
+  if (link) link.focus({ preventScroll: true });
+  const title = stone.querySelector('h3')?.textContent.trim();
+  if (title) announce(`${title}, in the list below`);
+  setTimeout(() => stone.classList.remove('is-surfacing'), 4200);
 }
 
 /* ---------- Views ---------- */
@@ -577,7 +657,7 @@ function renderShell(view) {
       <section class="hero" aria-labelledby="hero-h">
         <h1 id="hero-h">UC San Diego money that isn’t on Handshake.</h1>
         <p class="hero__lede">Fellowships, grants, scholarships, travel funds, paid research, and stipended student roles, each checked against its official page.</p>
-        <p class="pool__hint">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label.</p>
+        <p class="pool__hint">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</p>
         <div id="pool-slot">${poolHtml()}</div>
         <div id="tide-slot">${tideChart(list, true)}</div>
       </section>
