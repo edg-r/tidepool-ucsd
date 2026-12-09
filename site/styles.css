@@ -186,6 +186,13 @@ main:focus { outline: none; }
 .hero { padding: 26px 0 0; }
 .hero h1 { font-size: var(--step-4); max-width: 17ch; line-height: 1.06; letter-spacing: -0.015em; }
 .hero__lede { font-size: var(--step-1); color: var(--ink-2); max-width: 56ch; margin: 14px 0 0; line-height: 1.5; }
+#pool-slot { margin-inline: auto; }
+/* Wide screens: headline and intro side by side, so the pool rises into view. */
+@media (min-width: 900px) {
+  .hero__intro { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 48px; align-items: end; }
+  .hero__intro h1 { font-size: clamp(2.25rem, 4.2vw, 3.5rem); }
+  .hero__text .hero__lede { margin-top: 0; }
+}
 
 .pool { position: relative; margin-top: 22px; aspect-ratio: 1000 / 500; isolation: isolate; }
 .pool--tall { aspect-ratio: 600 / 760; margin-left: -6px; margin-right: -6px; }
@@ -671,3 +678,9 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 
 /* Headings take focus after a route change so screen readers land on them; they are not controls, so no ring. */
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, .toolbar__count:focus { outline: none; }
+
+/* Nav: "Use with AI" shortens to "AI" on phones so the tabs stay on one line. */
+@media (max-width: 520px) { .nav__wide { display: none; } }
+/* AI connector page: long addresses and the config block wrap or scroll inside the page. */
+.prose code { overflow-wrap: anywhere; }
+.prose pre { max-width: 100%; overflow-x: auto; }

@@ -578,8 +578,27 @@ function makeCaustics() {
 
 /* Touch: the first tap on a creature shows its label, the second opens it. */
 let lastPointer = 'mouse';
+/* Keep the whole pool on screen when the page loads: on wide screens, shrink it so its
+   bottom edge sits inside the window instead of being cut off below the fold. */
+function fitPool() {
+  const slot = $('#pool-slot');
+  if (!slot) return;
+  slot.style.maxWidth = '';
+  if (poolMode() !== 'wide') return;
+  const top = slot.getBoundingClientRect().top + window.scrollY;
+  const pool = slot.querySelector('.pool');
+  const margin = pool ? parseFloat(getComputedStyle(pool).marginTop) || 0 : 0;
+  const avail = window.innerHeight - top - margin - 20;
+  const width = Math.max(560, avail * 2); // the wide pool is twice as wide as it is tall
+  if (width < slot.clientWidth) slot.style.maxWidth = `${Math.round(width)}px`;
+}
+let fitTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitPool, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPool);
+
 function bindPool() {
   const pool = $('.pool');
+  fitPool();
   if (!pool) return;
   pool.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType || 'mouse'; }, { passive: true });
   pool.addEventListener('click', (e) => {
@@ -655,9 +674,13 @@ function renderShell(view) {
   main().innerHTML = `${sampleBanner()}
     <div class="wrap">
       <section class="hero" aria-labelledby="hero-h">
-        <h1 id="hero-h">UC San Diego money that isn’t on Handshake.</h1>
-        <p class="hero__lede">Fellowships, grants, scholarships, travel funds, paid research, and stipended student roles, each checked against its official page.</p>
-        <p class="pool__hint">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</p>
+        <div class="hero__intro">
+          <h1 id="hero-h">UC San Diego money that isn’t on Handshake.</h1>
+          <div class="hero__text">
+            <p class="hero__lede">Fellowships, grants, scholarships, travel funds, paid research, and stipended student roles, each checked against its official page.</p>
+            <p class="pool__hint">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</p>
+          </div>
+        </div>
         <div id="pool-slot">${poolHtml()}</div>
         <div id="tide-slot">${tideChart(list, true)}</div>
       </section>

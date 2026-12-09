@@ -9,8 +9,28 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead__row">
+      <a class="brand" href="./" aria-label="Tidepool home">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path d="M4 16c0-7 6-12 13-12s11 5 11 11-5 13-13 13S4 22 4 16z" class="brand__rim"/>
+          <path d="M8 16c0-5 4-8 9-8s7 3 7 7-3 9-9 9-7-3-7-8z" class="brand__water"/>
+        </svg>
+        <span class="brand__name">Tidepool</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          <li><a href="./#/">Browse</a></li>
+          <li><a href="./#/calendar">Calendar</a></li>
+          <li><a href="./#/submit">Submit</a></li>
+          <li><a href="./#/about">About</a></li>
+          <li><a href="agents.html" aria-current="page"><span class="nav__wide">Use with </span>AI</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
   <main id="main"><div class="wrap"><section class="prose">
-    <p><a href="./">Back to Tidepool</a></p>
     <h1>Connect Tidepool to an assistant</h1>
     <p>Search UC San Diego student funding from Claude, ChatGPT, or Cursor using Tidepool's read-only Model Context Protocol (MCP) server.</p>
     <p>Server URL: <code id="mcp-endpoint"></code> <button type="button" id="copy-endpoint">Copy</button></p>
