@@ -17,8 +17,16 @@ const CATEGORY = {
   'fellowship': 'Fellowship', 'grant': 'Grant', 'scholarship': 'Scholarship', 'award': 'Award',
   'travel-funding': 'Travel funding', 'research-program': 'Paid research program', 'stipended-role': 'Stipended role',
 };
+/* Each kind of money has a creature. Drawn as <symbol>s in index.html. */
+const CREATURE = {
+  'fellowship': 'sea star', 'grant': 'anemone', 'scholarship': 'scallop shell', 'award': 'urchin',
+  'travel-funding': 'hermit crab', 'research-program': 'octopus', 'stipended-role': 'mussels',
+};
 const AUDIENCE = {
   'undergraduate': 'Undergrad', 'masters': "Master's", 'phd': 'PhD', 'professional': 'Professional', 'all-students': 'All students',
+};
+const AUDIENCE_PHRASE = {
+  'undergraduate': 'undergraduates', 'masters': "master's students", 'phd': 'PhD students', 'professional': 'professional students', 'all-students': 'all students',
 };
 const AUDIENCE_FILTERS = ['undergraduate', 'masters', 'phd', 'professional'];
 const SPONSOR_TYPE = {
@@ -41,6 +49,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const DAY = 86400000;
 const TODAY = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
 function parseISO(s) {
   if (!s || !/^\d{4}-\d{2}-\d{2}/.test(s)) return null;
@@ -55,6 +64,15 @@ const isSample = (r) => /^\[SAMPLE\]/.test(r.title || '');
 const slugify = (s) => plainTitle(s).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 80);
 const isUrl = (s) => { try { const u = new URL(s); return u.protocol === 'http:' || u.protocol === 'https:'; } catch { return false; } };
 const safeHref = (s) => (isUrl(s) ? esc(s) : '#');
+const listJoin = (xs) => (xs.length <= 1 ? xs.join('') : xs.length === 2 ? `${xs[0]} and ${xs[1]}` : `${xs.slice(0, -1).join(', ')}, and ${xs[xs.length - 1]}`);
+
+/* Small seeded random number generator, so the pool and the stones look the same on every visit. */
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const glyph = (cat, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 48 48" aria-hidden="true" focusable="false"><use href="#g-${CATEGORY[cat] ? cat : 'any'}"/></svg>`;
 
 function announce(msg) { const a = $('#announcer'); if (a) { a.textContent = ''; setTimeout(() => { a.textContent = msg; }, 30); } }
 
@@ -68,7 +86,7 @@ function prepare(records) {
     const hay = [r.title, r.sponsor, r.description, r.eligibility, r.amount_text, r.deadline_text, r.application_method,
       r.contact, r.notes, CATEGORY[r.category], SPONSOR_TYPE[r.sponsor_type], (r.tags || []).join(' '),
       (r.audience || []).map((a) => AUDIENCE[a]).join(' ')].join(' ').toLowerCase();
-    return Object.assign({}, r, { _deadline: deadline, _hay: hay, _amount: amountValue(r), _next: nextOccurrence(r, deadline) });
+    return Object.assign({}, r, { _deadline: deadline, _hay: hay, _amount: amountValue(r), _next: nextOccurrence(r, deadline), _h: hash(r.id) });
   });
   INDEX = new Map(DATA.map((r) => [r.id, r]));
 }
@@ -169,51 +187,83 @@ function sortRecords(list) {
 
 /* ---------- Shared fragments ---------- */
 function audienceChips(r) {
-  return (r.audience || []).map((a) => `<span class="tag">${esc(AUDIENCE[a] || a)}</span>`).join('');
+  return (r.audience || []).map((a) => `<span class="pill">${esc(AUDIENCE[a] || a)}</span>`).join(' ');
 }
 
-function gauge(r) {
+function kindLine(r) {
+  const aud = r.audience || [];
+  const who = aud.includes('all-students') ? 'all students' : listJoin(aud.map((a) => AUDIENCE_PHRASE[a]).filter(Boolean));
+  return `${CATEGORY[r.category] || 'Opportunity'}${who ? ` for ${who}` : ''}`;
+}
+
+/* The tide mark: a little round pool. Plenty of water means plenty of time; it drains as the date nears. */
+function tideSvg(level, dashed) {
+  const r = 11, c = 13;
+  let water = '';
+  if (level !== null) {
+    const y = c + r - level * 2 * r;
+    const w = Math.sqrt(Math.max(0, r * r - (y - c) * (y - c)));
+    const large = y < c ? 1 : 0;
+    water = `<path class="tidemark__water" d="M${(c - w).toFixed(2)},${y.toFixed(2)} C${(c - w * 0.3).toFixed(2)},${(y - 1.8).toFixed(2)} ${(c + w * 0.3).toFixed(2)},${(y + 1.8).toFixed(2)} ${(c + w).toFixed(2)},${y.toFixed(2)} A${r},${r} 0 ${large} 1 ${(c - w).toFixed(2)},${y.toFixed(2)}Z"/>`;
+  }
+  return `<svg viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle class="tidemark__bed" cx="${c}" cy="${c}" r="${r}"${dashed ? '' : ''}/>${water}</svg>`;
+}
+
+function deadlineInfo(r) {
   const d = r._deadline;
   if (d && d >= TODAY) {
     const n = daysUntil(d);
-    const cls = n <= 7 ? 'gauge--hot' : n <= 30 ? 'gauge--soon' : '';
-    const big = n === 0 ? 'Today' : String(n);
-    const small = n === 0 ? `closes ${fmtDate(d, { month: 'short', day: 'numeric' })}` : `${n === 1 ? 'day' : 'days'} left, ${fmtDate(d, { month: 'short', day: 'numeric' })}`;
-    return `<div class="gauge ${cls}" aria-label="${n === 0 ? 'Closes today' : `Closes in ${n} ${n === 1 ? 'day' : 'days'}`}, ${esc(fmtDate(d))}"><span class="gauge__big" aria-hidden="true">${big}</span><span class="gauge__small" aria-hidden="true">${esc(small)}</span></div>`;
+    const short = fmtDate(d, { month: 'short', day: 'numeric' });
+    const text = n === 0 ? `Closes today, ${short}` : n === 1 ? `Closes tomorrow, ${short}` : `Closes in ${n} days, ${short}`;
+    return { text, level: Math.min(0.9, Math.max(0.1, n / 75)), soon: n <= 7, kind: 'dated', n };
   }
   if (r._next && r._next.projected) {
-    return `<div class="gauge gauge--none"><span class="gauge__big">${esc(fmtDate(r._next.date, { month: 'short' }))}</span><span class="gauge__small">expected next, based on last cycle</span></div>`;
+    return { text: `Expected around ${fmtDate(r._next.date, { month: 'long' })}, based on last cycle`, level: null, kind: 'projected' };
   }
-  const label = r.cycle === 'rolling' ? 'Rolling' : 'No fixed date';
-  return `<div class="gauge gauge--none"><span class="gauge__big">${label}</span><span class="gauge__small">see details</span></div>`;
+  return { text: r.cycle === 'rolling' ? 'Rolling deadline' : 'No fixed date listed', level: null, kind: 'none' };
+}
+
+function tideMark(r) {
+  const info = deadlineInfo(r);
+  const cls = info.kind === 'dated' ? (info.soon ? ' tidemark--soon' : '') : ' tidemark--none';
+  return `<span class="tidemark${cls}">${tideSvg(info.level)}<span>${esc(info.text)}</span></span>`;
 }
 
 function intlTag(r) {
-  if (r.citizenship_restricted === false) return '<span class="tag tag--intl">Open to international students</span>';
-  if (r.citizenship_restricted === true) return '<span class="tag tag--intl">US citizens and residents only</span>';
+  if (r.citizenship_restricted === false) return '<span class="pill">Open to international students</span>';
+  if (r.citizenship_restricted === true) return '<span class="pill">US citizens and residents only</span>';
   return '';
+}
+
+function stoneSize(r) {
+  const n = r._deadline && r._deadline >= TODAY ? daysUntil(r._deadline) : null;
+  if ((n !== null && n <= 45) || r.status === 'open') return 'lg';
+  if (r._amount === null && !r._deadline && r.status === 'unknown') return 'sm';
+  return 'md';
 }
 
 function card(r) {
   const amount = r.amount_text || (r._amount !== null ? fmtMoney(r._amount) : 'Amount not published');
   const verified = parseISO(r.last_verified);
-  return `<li class="opp">
-    ${gauge(r)}
-    <div>
+  const size = stoneSize(r);
+  const cls = `stone stone--${size} sh-${r._h % 6} x-${(r._h >>> 4) % 4} t-${CATEGORY[r.category] ? r.category : 'any'}`;
+  return `<li class="${cls}">
+    ${glyph(r.category)}
+    <div class="stone__body">
       <h3><a href="#/o/${encodeURIComponent(r.id)}">${esc(r.title)}</a></h3>
-      <p class="opp__sponsor">${esc(r.sponsor)}</p>
-      <p class="opp__amount">${esc(amount)}</p>
-      <div class="opp__meta">
-        <span class="tag tag--cat">${esc(CATEGORY[r.category] || r.category)}</span>
-        ${audienceChips(r)}
+      <p class="stone__by">${esc(r.sponsor)}</p>
+      <p class="stone__amount">${esc(amount)}</p>
+      <p class="stone__kind">${esc(kindLine(r))}</p>
+      <div class="stone__foot">
+        ${tideMark(r)}
         ${intlTag(r)}
-        <span class="verified">${verified ? 'Verified ' + esc(fmtDate(verified)) : 'Not yet verified'}</span>
+        <span class="stone__checked">${verified ? 'Checked ' + esc(fmtDate(verified)) : 'Not yet checked'}</span>
       </div>
     </div>
   </li>`;
 }
 
-/* ---------- Tide chart (deadlines per month, next 12 months) ---------- */
+/* ---------- Tide table (deadlines per month, next 12 months) ---------- */
 function monthBuckets(list) {
   const start = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
   const buckets = [];
@@ -234,7 +284,7 @@ function monthBuckets(list) {
 
 function tidePath(counts, W, H) {
   const max = Math.max(1, ...counts);
-  const pad = 10;
+  const pad = 8;
   const pts = counts.map((c, i) => [((i + 0.5) / counts.length) * W, H - pad - (c / max) * (H - pad * 2.4)]);
   const ext = [[0, pts[0][1]], ...pts, [W, pts[pts.length - 1][1]]];
   let d = `M${ext[0][0]},${ext[0][1]}`;
@@ -251,7 +301,7 @@ function tideChart(list, animate) {
   const { buckets } = monthBuckets(list);
   const counts = buckets.map((b) => b.items.length);
   const total = counts.reduce((a, b) => a + b, 0);
-  const W = 1200, H = 132;
+  const W = 1200, H = 84;
   const { line, area } = tidePath(counts, W, H);
   const dayFrac = (TODAY.getDate() - 1) / new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0).getDate();
   const nowX = (dayFrac / 12) * W;
@@ -261,7 +311,7 @@ function tideChart(list, animate) {
     return `<li><a href="#/calendar?m=${b.key}" aria-label="${esc(label)}"><span class="n${n ? '' : ' zero'}">${n}</span>${esc(MONTHS[b.date.getMonth()].slice(0, 3))}</a></li>`;
   }).join('');
   return `<figure class="tide" aria-labelledby="tide-cap">
-    <figcaption class="tide__caption" id="tide-cap"><span><strong>${total} ${total === 1 ? 'deadline' : 'deadlines'}</strong> in the next 12 months</span><span>Recurring awards are placed on last cycle's date</span></figcaption>
+    <figcaption class="tide__caption" id="tide-cap"><span><strong>${total} ${total === 1 ? 'deadline' : 'deadlines'}</strong> in the next 12 months</span><span>Recurring awards sit on last cycle's date</span></figcaption>
     <div class="tide__plot" aria-hidden="true">
       <svg class="tide__svg${animate ? ' rise' : ''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" focusable="false">
         <path class="tide__area" d="${area}"/>
@@ -271,6 +321,214 @@ function tideChart(list, animate) {
     </div>
     <ol class="tide__months">${months}</ol>
   </figure>`;
+}
+
+/* ---------- The pool ---------- */
+const POOL_SIZE = { wide: { W: 1000, H: 500 }, tall: { W: 600, H: 760 } };
+const narrowMQ = window.matchMedia ? window.matchMedia('(max-width: 699px)') : { matches: false };
+const poolMode = () => (narrowMQ.matches ? 'tall' : 'wide');
+const fx = (n) => n.toFixed(1);
+
+function closedSpline(pts) {
+  const n = pts.length;
+  let d = `M${fx(pts[0][0])},${fx(pts[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    d += ` C${fx(p1[0] + (p2[0] - p0[0]) / 6)},${fx(p1[1] + (p2[1] - p0[1]) / 6)} ${fx(p2[0] - (p3[0] - p1[0]) / 6)},${fx(p2[1] - (p3[1] - p1[1]) / 6)} ${fx(p2[0])},${fx(p2[1])}`;
+  }
+  return d + 'Z';
+}
+function blob(cx, cy, rx, ry, rand, n = 12, wob = 0.08) {
+  const a1 = rand() * 6.283, a2 = rand() * 6.283, pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const k = 1 + wob * Math.sin(3 * a + a1) + wob * 0.6 * Math.sin(5 * a + a2) + (rand() - 0.5) * wob;
+    pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
+  }
+  return closedSpline(pts);
+}
+
+/* Draw the pool: granite rim, coralline-crusted rocks, surfgrass, pebbles, and shade toward the edges. */
+function poolSvg(mode) {
+  const { W, H } = POOL_SIZE[mode];
+  const rand = rng(mode === 'wide' ? 20261208 : 1208);
+  const cx = W / 2, cy = H / 2, rim = mode === 'wide' ? 48 : 40;
+  const prx = W / 2 - rim, pry = H / 2 - rim;
+  const outer = blob(cx, cy, W / 2 - 3, H / 2 - 3, rand, 16, 0.025);
+  const inner = blob(cx, cy, prx, pry, rand, 16, 0.035);
+  const out = [];
+  out.push(`<defs>
+    <radialGradient id="pf" cx="48%" cy="42%" r="62%"><stop offset="0" style="stop-color:var(--pool-floor-1)"/><stop offset="0.55" style="stop-color:var(--pool-floor-1);stop-opacity:.85"/><stop offset="1" style="stop-color:var(--pool-floor-2)"/></radialGradient>
+    <radialGradient id="ps" cx="50%" cy="50%" r="50%"><stop offset="0.62" stop-color="#000" stop-opacity="0"/><stop offset="1" style="stop-color:var(--pool-shade)"/></radialGradient>
+    <clipPath id="pc"><path d="${inner}"/></clipPath>
+    <filter id="sandgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 0.95  0 0 0 -2.2 1.35"/></filter>
+  </defs>`);
+  out.push(`<path d="${outer}" style="fill:var(--pool-rim)"/>`);
+  // Boulders around the rim
+  const nb = mode === 'wide' ? 26 : 22;
+  for (let i = 0; i < nb; i++) {
+    const a = (i / nb) * Math.PI * 2 + rand() * 0.2;
+    const rr = rim * (0.45 + rand() * 0.5);
+    const x = cx + Math.cos(a) * (prx + rim * 0.42), y = cy + Math.sin(a) * (pry + rim * 0.42);
+    out.push(`<path d="${blob(x, y, rr * 1.25, rr * 0.9, rand, 8, 0.12)}" style="fill:var(--pool-rim-2)"/>`);
+    out.push(`<ellipse cx="${fx(x - rr * 0.25)}" cy="${fx(y - rr * 0.3)}" rx="${fx(rr * 0.6)}" ry="${fx(rr * 0.32)}" style="fill:var(--pool-rim-hi)" opacity=".55"/>`);
+    if (rand() < 0.45) out.push(`<path d="${blob(cx + Math.cos(a) * (prx + 6), cy + Math.sin(a) * (pry + 6), 14 + rand() * 12, 8 + rand() * 6, rand, 7, 0.2)}" style="fill:var(--pool-coralline)" opacity=".9"/>`);
+  }
+  // Inside the water
+  out.push('<g clip-path="url(#pc)">');
+  out.push(`<rect width="${W}" height="${H}" fill="url(#pf)"/>`);
+  out.push(`<rect width="${W}" height="${H}" filter="url(#sandgrain)" style="opacity:var(--grain)"/>`);
+  const inside = (u, v, k) => (((u - cx) / (prx * k)) ** 2 + ((v - cy) / (pry * k)) ** 2) <= 1;
+  // Submerged rocks with coralline crust
+  const rocks = mode === 'wide' ? 6 : 5;
+  for (let i = 0; i < rocks; i++) {
+    let x, y, t = 0;
+    do { const a = rand() * 6.283, d = 0.55 + rand() * 0.45; x = cx + Math.cos(a) * prx * d; y = cy + Math.sin(a) * pry * d; t++; } while (!inside(x, y, 1.05) && t < 20);
+    const s = 34 + rand() * 46;
+    out.push(`<path d="${blob(x, y, s * 1.2, s * 0.85, rand, 9, 0.14)}" style="fill:var(--pool-rock)" opacity=".85"/>`);
+    out.push(`<path d="${blob(x - s * 0.15, y - s * 0.12, s * 0.8, s * 0.5, rand, 8, 0.2)}" style="fill:var(--pool-coralline)"/>`);
+    out.push(`<path d="${blob(x - s * 0.3, y - s * 0.28, s * 0.32, s * 0.16, rand, 7, 0.2)}" style="fill:var(--pool-coralline-2)" opacity=".8"/>`);
+  }
+  // Surfgrass, reaching in from the rim
+  const blades = mode === 'wide' ? 22 : 18;
+  for (let i = 0; i < blades; i++) {
+    const a = rand() * 6.283;
+    const bx = cx + Math.cos(a) * prx * 1.02, by = cy + Math.sin(a) * pry * 1.02;
+    const len = 50 + rand() * 90, bend = (rand() - 0.5) * 1.2;
+    const ex = bx - Math.cos(a + bend * 0.5) * len, ey = by - Math.sin(a + bend * 0.5) * len;
+    const mx = bx - Math.cos(a - bend) * len * 0.55, my = by - Math.sin(a - bend) * len * 0.55;
+    out.push(`<path d="M${fx(bx)},${fx(by)} Q${fx(mx)},${fx(my)} ${fx(ex)},${fx(ey)}" fill="none" style="stroke:var(${rand() < 0.5 ? '--pool-grass' : '--pool-grass-2'})" stroke-width="${fx(3 + rand() * 4)}" stroke-linecap="round" opacity=".9"/>`);
+  }
+  // Pebbles and bits of shell on the sand
+  const pebbles = mode === 'wide' ? 70 : 55;
+  const tones = ['--pool-peb-a', '--pool-peb-b', '--pool-peb-c', '--pool-peb-a'];
+  for (let i = 0; i < pebbles; i++) {
+    const x = rand() * W, y = rand() * H;
+    if (!inside(x, y, 0.98)) continue;
+    const s = 3 + rand() * 9;
+    out.push(`<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(s * 1.3)}" ry="${fx(s)}" transform="rotate(${Math.round(rand() * 180)} ${fx(x)} ${fx(y)})" style="fill:var(${tones[i % 4]})"/>`);
+    if (s > 6) out.push(`<ellipse cx="${fx(x - s * 0.35)}" cy="${fx(y - s * 0.35)}" rx="${fx(s * 0.45)}" ry="${fx(s * 0.25)}" fill="#fff" opacity=".35"/>`);
+  }
+  out.push(`<rect width="${W}" height="${H}" fill="url(#ps)"/>`);
+  out.push('</g>');
+  out.push(`<path d="${inner}" fill="none" style="stroke:var(--pool-meniscus)" stroke-width="2.5"/>`);
+  return { svg: `<svg class="pool__floor" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${out.join('')}</svg>`, W, H, prx, pry };
+}
+
+/* Pick creatures: the soonest deadlines, at most two of any one kind so the pool holds a mix. */
+function pickCritters(n) {
+  const up = DATA.filter((r) => r._deadline && r._deadline >= TODAY).sort((a, b) => a._deadline - b._deadline || a._h - b._h);
+  const per = {}, out = [];
+  for (const r of up) {
+    if ((per[r.category] || 0) >= 2) continue;
+    per[r.category] = (per[r.category] || 0) + 1; out.push(r);
+    if (out.length >= n) break;
+  }
+  for (const r of up) { if (out.length >= n) break; if (!out.includes(r)) out.push(r); }
+  return out;
+}
+
+function placeCritters(mode, count, geo) {
+  const { W, H, prx, pry } = geo;
+  const rand = rng(mode === 'wide' ? 77 : 707);
+  const avoid = mode === 'wide' ? [0.25, 0.75, 0.56, 0.92] : [0.04, 0.96, 0.62, 0.92];
+  const minD = mode === 'wide' ? 125 : 112;
+  const pts = [];
+  for (let t = 0; t < 4000 && pts.length < count; t++) {
+    const a = rand() * 6.283, d = Math.sqrt(rand()) * 0.8;
+    const x = W / 2 + Math.cos(a) * prx * d, y = H / 2 + Math.sin(a) * pry * d;
+    const u = x / W, v = y / H;
+    if (u > avoid[0] && u < avoid[1] && v > avoid[2] && v < avoid[3]) continue;
+    if (pts.some((p) => Math.hypot(p[0] - x, p[1] - y) < minD)) continue;
+    pts.push([x, y]);
+  }
+  return pts.map(([x, y]) => [x / W, y / H]);
+}
+
+function critterLabel(r) {
+  const info = deadlineInfo(r);
+  const amount = r._amount !== null ? fmtMoney(r._amount) + (r.amount_min != null && r.amount_max != null && r.amount_min !== r.amount_max ? ' max' : '') : null;
+  return { info, amount };
+}
+
+function poolHtml() {
+  const mode = poolMode();
+  const geo = poolSvg(mode);
+  const critters = pickCritters(mode === 'wide' ? 10 : 8);
+  const spots = placeCritters(mode, critters.length, geo);
+  const rand = rng(31);
+  const items = critters.slice(0, spots.length).map((r, i) => {
+    const [u, v] = spots[i];
+    const { info, amount } = critterLabel(r);
+    const side = u < 0.3 ? ' critter--left' : u > 0.7 ? ' critter--right' : '';
+    const below = v < 0.42 ? ' critter--below' : '';
+    const label = `${plainTitle(r.title)}. ${CATEGORY[r.category]}${amount ? `, ${amount}` : ''}. ${info.text}.`;
+    return `<a class="critter${side}${below}${r.category === 'stipended-role' || r.category === 'scholarship' ? ' critter--sm' : ''}" href="#/o/${encodeURIComponent(r.id)}" style="left:${(u * 100).toFixed(2)}%;top:${(v * 100).toFixed(2)}%;--rot:${Math.round(rand() * 70 - 35)}deg;--d:${(-rand() * 9).toFixed(1)}s" aria-label="${esc(label)}">
+      ${glyph(r.category)}
+      <span class="critter__tag" aria-hidden="true"><strong>${esc(plainTitle(r.title))}</strong><span>${esc(CATEGORY[r.category])}${amount ? `, ${esc(amount)}` : ''}</span><span class="${info.soon ? 'soon' : ''}">${esc(info.text)}</span></span>
+    </a>`;
+  }).join('');
+  const glints = Array.from({ length: 14 }, () => {
+    const a = rand() * 6.283, d = Math.sqrt(rand()) * 0.85;
+    return `<span class="glint" style="left:${(50 + Math.cos(a) * d * (geo.prx / geo.W) * 100).toFixed(1)}%;top:${(50 + Math.sin(a) * d * (geo.pry / geo.H) * 100).toFixed(1)}%;--d:${(-rand() * 7).toFixed(1)}s"></span>`;
+  }).join('');
+  return `<div class="pool pool--${mode}" data-mode="${mode}">
+    ${geo.svg}
+    <div class="pool__light" aria-hidden="true"><div class="caustic caustic--a"></div><div class="caustic caustic--b"></div><div class="moon"></div>${glints}</div>
+    <nav class="pool__critters" aria-label="Closing soon">${items}</nav>
+    <div class="pool__search" role="search">
+      <label for="f-q">Search listings</label>
+      <input id="f-q" type="search" placeholder="Try travel, PhD, or first-gen" value="${esc(state.q)}" autocomplete="off">
+    </div>
+  </div>`;
+}
+
+/* Caustics: a tileable network of light, drawn once on a canvas and slid slowly across the pool. */
+let causticReady = false;
+function makeCaustics() {
+  if (causticReady) return;
+  causticReady = true;
+  try {
+    const S = 160, c = document.createElement('canvas'); c.width = c.height = S;
+    const ctx = c.getContext('2d'); if (!ctx) return;
+    const strong = ctx.createImageData(S, S), faint = ctx.createImageData(S, S);
+    const rand = rng(11), P = [];
+    for (let i = 0; i < 24; i++) P.push([rand() * S, rand() * S]);
+    const width = S * 0.016;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let f1 = 1e9, f2 = 1e9;
+      for (const [px, py] of P) {
+        let dx = Math.abs(x - px); if (dx > S / 2) dx = S - dx;
+        let dy = Math.abs(y - py); if (dy > S / 2) dy = S - dy;
+        const dd = dx * dx + dy * dy;
+        if (dd < f1) { f2 = f1; f1 = dd; } else if (dd < f2) f2 = dd;
+      }
+      const edge = Math.sqrt(f2) - Math.sqrt(f1);
+      const a = Math.exp(-((edge / width) ** 2));
+      const i = (y * S + x) * 4;
+      strong.data[i] = 255; strong.data[i + 1] = 255; strong.data[i + 2] = 246; strong.data[i + 3] = Math.round(a * 235);
+      faint.data[i] = 255; faint.data[i + 1] = 255; faint.data[i + 2] = 255; faint.data[i + 3] = Math.round(a * 34);
+    }
+    ctx.putImageData(strong, 0, 0);
+    const root = document.documentElement.style;
+    root.setProperty('--caustic', `url(${c.toDataURL()})`);
+    ctx.clearRect(0, 0, S, S); ctx.putImageData(faint, 0, 0);
+    root.setProperty('--texture', `url(${c.toDataURL()})`);
+  } catch (e) { /* canvas unavailable: the pool simply has no light */ }
+}
+
+/* Touch: the first tap on a creature shows its label, the second opens it. */
+let lastPointer = 'mouse';
+function bindPool() {
+  const pool = $('.pool');
+  if (!pool) return;
+  pool.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType || 'mouse'; }, { passive: true });
+  pool.addEventListener('click', (e) => {
+    const c = e.target.closest('.critter');
+    pool.querySelectorAll('.critter.is-open').forEach((x) => { if (x !== c) x.classList.remove('is-open'); });
+    if (!c) return;
+    if (lastPointer === 'touch' && !c.classList.contains('is-open')) { e.preventDefault(); c.classList.add('is-open'); }
+  });
 }
 
 /* ---------- Views ---------- */
@@ -287,23 +545,22 @@ function filtersPanel() {
   const opt = (map, sel, any) => `<option value="">${any}</option>` + Object.entries(map).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v)}</option>`).join('');
   const n = activeFilterCount();
   const wide = window.matchMedia && window.matchMedia('(min-width: 900px)').matches;
+  const cats = [['', 'All types'], ...Object.entries(CATEGORY)];
   return `<aside class="filters" aria-label="Filters">
     <div class="filters__panel">
-      <div class="search">
-        <label for="f-q">Search</label>
-        <input id="f-q" type="search" placeholder="Try “travel”, “PhD”, “first-gen”" value="${esc(state.q)}" autocomplete="off">
-      </div>
       <details id="f-details"${wide || n ? ' open' : ''}>
         <summary>Filters${n ? ` (${n} on)` : ''}</summary>
         <div class="filters__body">
-          <div class="field"><label for="f-cat">Type of money</label><select id="f-cat">${opt(CATEGORY, state.cat, 'All types')}</select></div>
-          <fieldset class="field"><legend>Who can apply</legend>
-            <div class="chips">${AUDIENCE_FILTERS.map((a) => `<label class="chip-toggle"><input type="checkbox" name="aud" value="${a}"${state.aud.includes(a) ? ' checked' : ''}><span>${esc(AUDIENCE[a])}</span></label>`).join('')}</div>
+          <fieldset class="field"><legend>Type of money</legend>
+            <div class="pebbles">${cats.map(([k, v]) => `<label class="pebble"><input type="radio" name="cat" value="${k}"${k === state.cat ? ' checked' : ''}><span>${glyph(k || 'any')}${esc(v)}</span></label>`).join('')}</div>
           </fieldset>
-          <label class="check"><input type="checkbox" id="f-intl"${state.intl ? ' checked' : ''}><span><strong>Open to international students</strong>Hides awards limited to US citizens and residents, and ones that do not say.</span></label>
-          <div class="field"><label for="f-status">Status</label><select id="f-status">${opt(STATUS, state.status, 'Any status')}</select></div>
+          <fieldset class="field"><legend>Who can apply</legend>
+            <div class="pebbles">${AUDIENCE_FILTERS.map((a) => `<label class="pebble"><input type="checkbox" name="aud" value="${a}"${state.aud.includes(a) ? ' checked' : ''}><span>${esc(AUDIENCE[a])}</span></label>`).join('')}</div>
+          </fieldset>
+          <label class="check"><input type="checkbox" id="f-intl"${state.intl ? ' checked' : ''}><span><strong>Open to international students</strong><small>Hides awards limited to US citizens and residents, and ones that do not say.</small></span></label>
           <div class="field"><label for="f-within">Deadline within</label><select id="f-within">${Object.entries(WITHIN).map(([k, v]) => `<option value="${k}"${k === state.within ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
-          <div class="field"><label for="f-min">Minimum amount (USD)</label><input id="f-min" type="number" inputmode="numeric" min="0" step="100" placeholder="e.g. 1000" value="${esc(state.min)}"></div>
+          <div class="field"><label for="f-status">Status</label><select id="f-status">${opt(STATUS, state.status, 'Any status')}</select></div>
+          <div class="field"><label for="f-min">Minimum amount (USD)</label><input id="f-min" type="number" inputmode="numeric" min="0" step="100" placeholder="For example, 1000" value="${esc(state.min)}"></div>
           <div class="field"><label for="f-spon">Offered by</label><select id="f-spon">${opt(SPONSOR_TYPE, state.spon, 'Any office')}</select></div>
           <button type="button" class="btn-link" id="f-clear">Clear all filters</button>
         </div>
@@ -317,9 +574,11 @@ function renderShell(view) {
   const list = applyFilters();
   main().innerHTML = `${sampleBanner()}
     <div class="wrap">
-      <section class="hero">
-        <h1>UC San Diego money that isn’t on Handshake.</h1>
-        <p class="hero__lede">Fellowships, grants, scholarships, travel funds, paid research, and stipended student roles. Each listing links to the official page it was checked against.</p>
+      <section class="hero" aria-labelledby="hero-h">
+        <h1 id="hero-h">UC San Diego money that isn’t on Handshake.</h1>
+        <p class="hero__lede">Fellowships, grants, scholarships, travel funds, paid research, and stipended student roles, each checked against its official page.</p>
+        <p class="pool__hint">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label.</p>
+        <div id="pool-slot">${poolHtml()}</div>
         <div id="tide-slot">${tideChart(list, true)}</div>
       </section>
       <div class="browse">
@@ -339,6 +598,7 @@ function renderShell(view) {
         </section>
       </div>
     </div>`;
+  bindPool();
   bindFilters();
   updateResults(list, false);
 }
@@ -349,7 +609,7 @@ function updateResults(list = applyFilters(), redrawTide = true) {
   if (redrawTide) $('#tide-slot').innerHTML = tideChart(list, false);
   const slot = $('#results-slot');
   if (!n) {
-    slot.innerHTML = `<div class="empty"><h2>Nothing matches these filters.</h2><p>Remove a filter or shorten your search. If you know of money that belongs here, <a href="#/submit">submit it</a>.</p><button type="button" class="btn btn--ghost" data-clear>Clear all filters</button></div>`;
+    slot.innerHTML = `<div class="empty"><h2>Nothing in the pool matches.</h2><p>Remove a filter or shorten your search. If you know of money that belongs here, <a href="#/submit">submit it</a>.</p><button type="button" class="btn btn--ghost" data-clear>Clear all filters</button></div>`;
   } else if (shellView === 'calendar') {
     slot.innerHTML = calendarBody(list);
   } else {
@@ -365,6 +625,7 @@ function calendarBody(list) {
     const label = `${MONTHS[b.date.getMonth()]} ${b.date.getFullYear()}`;
     const items = b.items.map((r) => `<li class="cal-item">
         <span class="cal-day${r._next.projected ? ' cal-day--projected' : ''}">${r._next.date.getDate()}</span>
+        ${glyph(r.category)}
         <div><a href="#/o/${encodeURIComponent(r.id)}">${esc(r.title)}</a>${r._next.projected ? '<span class="badge-projected">expected</span>' : ''}
         <p>${esc(r.sponsor)}${r.amount_text ? `. ${esc(r.amount_text)}` : ''}</p></div></li>`).join('');
     return `<section class="cal-month" id="m-${b.key}" aria-labelledby="mh-${b.key}">
@@ -374,19 +635,22 @@ function calendarBody(list) {
   }).join('');
   const und = undated.length ? `<section class="cal-month" aria-labelledby="mh-undated">
       <h2 id="mh-undated">Rolling or no fixed date <small>${undated.length}</small></h2>
-      <ul class="cal-list">${undated.map((r) => `<li class="cal-item"><span class="cal-day cal-day--projected" aria-hidden="true">·</span><div><a href="#/o/${encodeURIComponent(r.id)}">${esc(r.title)}</a><p>${esc(r.deadline_text || 'Check the official page for timing')}</p></div></li>`).join('')}</ul>
+      <ul class="cal-list">${undated.map((r) => `<li class="cal-item"><span class="cal-day cal-day--projected" aria-hidden="true"></span>${glyph(r.category)}<div><a href="#/o/${encodeURIComponent(r.id)}">${esc(r.title)}</a><p>${esc(r.deadline_text || 'Check the official page for timing')}</p></div></li>`).join('')}</ul>
     </section>` : '';
-  return `<p class="hint" style="margin-top:12px">Dates marked “expected” repeat last year’s deadline. Confirm on the official page before planning around them.</p>${months}${und}`;
+  return `<p class="hint cal-note">Dates marked “expected” repeat last year’s deadline. Confirm on the official page before planning around them.</p>${months}${und}`;
 }
 
 let qTimer = null;
-function bindFilters() {
-  const onChange = () => { writeState(); updateResults(); };
+function bindSearch() {
   $('#f-q').addEventListener('input', (e) => {
     clearTimeout(qTimer);
-    qTimer = setTimeout(() => { state.q = e.target.value; onChange(); announce($('#results-count').textContent); }, 120);
+    qTimer = setTimeout(() => { state.q = e.target.value; writeState(); updateResults(); announce($('#results-count').textContent); }, 120);
   });
-  $('#f-cat').addEventListener('change', (e) => { state.cat = e.target.value; onChange(); });
+}
+function bindFilters() {
+  const onChange = () => { writeState(); updateResults(); };
+  bindSearch();
+  document.querySelectorAll('input[name="cat"]').forEach((el) => el.addEventListener('change', (e) => { state.cat = e.target.value; onChange(); }));
   $('#f-status').addEventListener('change', (e) => { state.status = e.target.value; onChange(); });
   $('#f-spon').addEventListener('change', (e) => { state.spon = e.target.value; onChange(); });
   $('#f-within').addEventListener('change', (e) => { state.within = e.target.value; onChange(); });
@@ -430,11 +694,17 @@ function renderDetail(id) {
 
   main().innerHTML = `${sampleBanner()}<div class="wrap"><article class="detail">
     <a class="back" href="#/">Back to all opportunities</a>
-    <h1 tabindex="-1" id="page-h">${esc(r.title)}</h1>
-    <p class="detail__sponsor">${esc(r.sponsor)}</p>
+    <div class="detail__head">
+      ${glyph(r.category)}
+      <div>
+        <p class="detail__kind">${esc(kindLine(r))}</p>
+        <h1 tabindex="-1" id="page-h">${esc(r.title)}</h1>
+        <p class="detail__sponsor">${esc(r.sponsor)}</p>
+      </div>
+    </div>
     <dl class="detail__band">
       <div><dt>Amount</dt><dd>${esc(r.amount_text || (r._amount !== null ? fmtMoney(r._amount) : 'Not published'))}</dd></div>
-      <div><dt>Next deadline</dt><dd>${esc(nextLabel)}</dd></div>
+      <div><dt>Next deadline</dt><dd>${esc(nextLabel)}</dd>${d && d >= TODAY ? `<dd>${tideMark(r)}</dd>` : ''}</div>
       <div><dt>Status</dt><dd>${esc(STATUS[r.status] || 'Status unknown')}</dd></div>
     </dl>
     ${r.description ? `<p class="detail__desc">${esc(r.description)}</p>` : ''}
@@ -444,7 +714,7 @@ function renderDetail(id) {
     </div>
     <dl class="facts">
       ${factRow('Type', esc(CATEGORY[r.category] || r.category))}
-      ${factRow('Who can apply', (r.audience || []).length ? `<span class="opp__meta">${audienceChips(r)}</span>` : null)}
+      ${factRow('Who can apply', (r.audience || []).length ? audienceChips(r) : null)}
       ${factRow('Eligibility', r.eligibility ? esc(r.eligibility) : null)}
       ${factRow('Open to international students', yesNo(r.citizenship_restricted, 'No. US citizens and permanent residents only', 'Yes'))}
       ${factRow('Amount', amount || null)}
@@ -456,7 +726,7 @@ function renderDetail(id) {
       ${factRow('Nomination required', yesNo(r.nomination_required))}
       ${factRow('Offered by', esc(SPONSOR_TYPE[r.sponsor_type] || r.sponsor_type || '') || null)}
       ${factRow('Contact', contact)}
-      ${factRow('Tags', (r.tags || []).length ? (r.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join(' ') : null)}
+      ${factRow('Tags', (r.tags || []).length ? (r.tags || []).map((t) => `<span class="pill">${esc(t)}</span>`).join(' ') : null)}
       ${factRow('Official source', `<a href="${safeHref(r.source_url)}" target="_blank" rel="noopener">${esc(r.source_url)}</a>`)}
       ${factRow('Last verified', verified ? esc(fmtDate(verified, { month: 'long', day: 'numeric', year: 'numeric' })) : null)}
       ${factRow('Notes', r.notes ? esc(r.notes) : null)}
@@ -563,7 +833,7 @@ function fieldHtml(f, rec) {
   if (f.type === 'checks') {
     const vals = Array.isArray(v) ? v : [];
     return `<fieldset class="field" id="${id}" ${desc}><legend>${esc(f.label)}${req}</legend>${hint}
-      <div class="chips">${Object.entries(f.options).map(([k, l]) => `<label class="chip-toggle"><input type="checkbox" name="${f.name}" value="${k}"${vals.includes(k) ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>${err}</fieldset>`;
+      <div class="pebbles">${Object.entries(f.options).map(([k, l]) => `<label class="pebble"><input type="checkbox" name="${f.name}" value="${k}"${vals.includes(k) ? ' checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>${err}</fieldset>`;
   }
   if (f.type === 'tri') {
     const cur = v === true ? 'true' : v === false ? 'false' : '';
@@ -749,6 +1019,10 @@ function renderAbout() {
     </ul>
     <h2>What is not listed</h2>
     <p>Regular hourly jobs, TA, reader, and tutor hiring, staff positions, and unpaid volunteering. Handshake already covers campus and outside jobs well, so Tidepool does not copy it.</p>
+    <h2>What the creatures mean</h2>
+    <p>Each kind of money has its own creature, so you can tell them apart at a glance in the pool, the list, and the filters.</p>
+    <ul class="legend">${Object.keys(CATEGORY).map((k) => `<li>${glyph(k)}<span><strong>${esc(CATEGORY[k])}</strong><br>${esc(CREATURE[k][0].toUpperCase() + CREATURE[k].slice(1))}</span></li>`).join('')}</ul>
+    <p>The small round pool next to each deadline shows how much time is left. It is full when the date is far off and nearly empty in the last week.</p>
     <h2>How each listing is checked</h2>
     <p>Every listing links to an official page from the university or the sponsor, and shows the date someone last checked it against that page. Amounts and deadlines come straight from that page. When the page does not say, the listing says so instead of guessing.</p>
     <p>Deadlines change from year to year. The calendar places recurring awards on last year’s date and marks them “expected”. Always confirm on the official page before you plan around a date.</p>
@@ -796,8 +1070,102 @@ function setNav(nav) {
   });
 }
 
+/* ---------- Ripples: a soft ring wherever you touch the water ---------- */
+function bindRipples() {
+  document.addEventListener('pointerdown', (e) => {
+    if (reduceMotion.matches || (e.button && e.button !== 0)) return;
+    const s = document.createElement('span');
+    s.className = 'ripple'; s.setAttribute('aria-hidden', 'true');
+    s.style.left = `${e.clientX}px`; s.style.top = `${e.clientY}px`;
+    document.body.appendChild(s);
+    const done = () => s.remove();
+    s.addEventListener('animationend', (ev) => { if (ev.target === s) done(); });
+    setTimeout(done, 1400);
+  }, { passive: true });
+}
+
+/* ---------- Wave sounds: filtered noise that swells and recedes. Off until asked for. ---------- */
+const waves = { ctx: null, master: null, swell: null, lp: null, timer: null, on: false };
+function wavesSwell() {
+  const { ctx, swell, lp } = waves;
+  const t = ctx.currentTime, period = 7 + Math.random() * 5;
+  swell.gain.cancelScheduledValues(t); lp.frequency.cancelScheduledValues(t);
+  swell.gain.setTargetAtTime(0.95, t, period * 0.16);
+  lp.frequency.setTargetAtTime(1300 + Math.random() * 500, t, period * 0.18);
+  swell.gain.setTargetAtTime(0.14, t + period * 0.42, period * 0.2);
+  lp.frequency.setTargetAtTime(340, t + period * 0.42, period * 0.22);
+  waves.timer = setTimeout(wavesSwell, period * 1000);
+}
+function wavesStart() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  if (!waves.ctx) {
+    const ctx = new AC();
+    const len = ctx.sampleRate * 6, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch); let last = 0;
+      for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3.2; }
+      const fade = ctx.sampleRate * 0.5; // smooth the loop seam
+      for (let i = 0; i < fade; i++) { const k = i / fade; data[i] *= k; data[len - 1 - i] *= k; }
+    }
+    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400; lp.Q.value = 0.4;
+    const swell = ctx.createGain(); swell.gain.value = 0.15;
+    const master = ctx.createGain(); master.gain.value = 0;
+    src.connect(lp); lp.connect(swell); swell.connect(master); master.connect(ctx.destination);
+    src.start();
+    Object.assign(waves, { ctx, lp, swell, master });
+  }
+  waves.ctx.resume();
+  waves.master.gain.cancelScheduledValues(waves.ctx.currentTime);
+  waves.master.gain.setTargetAtTime(0.45, waves.ctx.currentTime, 1.2);
+  clearTimeout(waves.timer); wavesSwell();
+  return true;
+}
+function wavesStop() {
+  if (!waves.ctx) return;
+  clearTimeout(waves.timer);
+  waves.master.gain.setTargetAtTime(0, waves.ctx.currentTime, 0.5);
+  const ctx = waves.ctx;
+  setTimeout(() => { if (!waves.on) ctx.suspend(); }, 2500);
+}
+function bindWaves() {
+  const btn = $('#waves');
+  if (!btn) return;
+  if (!(window.AudioContext || window.webkitAudioContext)) { btn.hidden = true; return; }
+  btn.addEventListener('click', () => {
+    waves.on = !waves.on;
+    if (waves.on && !wavesStart()) waves.on = false;
+    if (!waves.on) wavesStop();
+    btn.setAttribute('aria-pressed', String(waves.on));
+    announce(waves.on ? 'Wave sounds on' : 'Wave sounds off');
+  });
+}
+
+/* Redraw the pool when the screen switches between wide and tall shapes. */
+function bindResize() {
+  const onChange = () => {
+    const slot = $('#pool-slot');
+    if (!slot) return;
+    const cur = slot.querySelector('.pool');
+    if (cur && cur.dataset.mode === poolMode()) return;
+    const q = $('#f-q'), focused = document.activeElement === q, val = q ? q.value : state.q, pos = q ? q.selectionStart : null;
+    slot.innerHTML = poolHtml();
+    bindPool();
+    const nq = $('#f-q'); nq.value = val;
+    bindSearch();
+    if (focused) { nq.focus(); if (pos !== null) nq.setSelectionRange(pos, pos); }
+  };
+  if (narrowMQ.addEventListener) narrowMQ.addEventListener('change', onChange);
+  else if (narrowMQ.addListener) narrowMQ.addListener(onChange);
+}
+
 /* ---------- Boot ---------- */
 async function boot() {
+  makeCaustics();
+  bindRipples();
+  bindWaves();
+  bindResize();
   try {
     let records;
     if (Array.isArray(window.__TIDEPOOL_DATA__)) records = window.__TIDEPOOL_DATA__;
