@@ -382,11 +382,16 @@ function tideChart(list, animate) {
   </figure>`;
 }
 
-/* ---------- The pool ---------- */
-const POOL_SIZE = { wide: { W: 1000, H: 500 }, tall: { W: 600, H: 760 } };
-const narrowMQ = window.matchMedia ? window.matchMedia('(max-width: 699px)') : { matches: false };
-const poolMode = () => (narrowMQ.matches ? 'tall' : 'wide');
+/* ---------- The pool ----------
+   The hero is one tide pool seen from above, filling the first screen edge to edge.
+   Rock (static, dry, above the surface) frames every edge and runs off-screen; the header sits
+   on the top shelf and the headline rests on a pale sand flat in the shallows.
+   Everything below the water line moves: the floor is drawn once to a canvas and redrawn in thin
+   strips that sway a few pixels (refraction through a slow swell), caustics drift, soft light
+   pools swell and fade, and now and then a ring spreads from a drip. Reduced motion freezes all of it.
+   The scene is generated at the hero's real pixel size, so nothing is stretched or cut flat. */
 const fx = (n) => n.toFixed(1);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 function closedSpline(pts) {
   const n = pts.length;
@@ -407,72 +412,62 @@ function blob(cx, cy, rx, ry, rand, n = 12, wob = 0.08) {
   return closedSpline(pts);
 }
 
-/* Draw the pool: granite rim, coralline-crusted rocks, surfgrass, pebbles, and shade toward the edges. */
-function poolSvg(mode) {
-  const { W, H } = POOL_SIZE[mode];
-  const rand = rng(mode === 'wide' ? 20261208 : 1208);
-  const cx = W / 2, cy = H / 2, rim = mode === 'wide' ? 48 : 40;
-  const prx = W / 2 - rim, pry = H / 2 - rim;
-  const outer = blob(cx, cy, W / 2 - 3, H / 2 - 3, rand, 16, 0.025);
-  const inner = blob(cx, cy, prx, pry, rand, 16, 0.035);
-  const out = [];
-  out.push(`<defs>
-    <radialGradient id="pf" cx="48%" cy="42%" r="62%"><stop offset="0" style="stop-color:var(--pool-floor-1)"/><stop offset="0.55" style="stop-color:var(--pool-floor-1);stop-opacity:.85"/><stop offset="1" style="stop-color:var(--pool-floor-2)"/></radialGradient>
-    <radialGradient id="ps" cx="50%" cy="50%" r="50%"><stop offset="0.62" stop-color="#000" stop-opacity="0"/><stop offset="1" style="stop-color:var(--pool-shade)"/></radialGradient>
-    <clipPath id="pc"><path d="${inner}"/></clipPath>
-    <filter id="sandgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 0.95  0 0 0 -2.2 1.35"/></filter>
-  </defs>`);
-  out.push(`<path d="${outer}" style="fill:var(--pool-rim)"/>`);
-  // Boulders around the rim
-  const nb = mode === 'wide' ? 26 : 22;
-  for (let i = 0; i < nb; i++) {
-    const a = (i / nb) * Math.PI * 2 + rand() * 0.2;
-    const rr = rim * (0.45 + rand() * 0.5);
-    const x = cx + Math.cos(a) * (prx + rim * 0.42), y = cy + Math.sin(a) * (pry + rim * 0.42);
-    out.push(`<path d="${blob(x, y, rr * 1.25, rr * 0.9, rand, 8, 0.12)}" style="fill:var(--pool-rim-2)"/>`);
-    out.push(`<ellipse cx="${fx(x - rr * 0.25)}" cy="${fx(y - rr * 0.3)}" rx="${fx(rr * 0.6)}" ry="${fx(rr * 0.32)}" style="fill:var(--pool-rim-hi)" opacity=".55"/>`);
-    if (rand() < 0.45) out.push(`<path d="${blob(cx + Math.cos(a) * (prx + 6), cy + Math.sin(a) * (pry + 6), 14 + rand() * 12, 8 + rand() * 6, rand, 7, 0.2)}" style="fill:var(--pool-coralline)" opacity=".9"/>`);
+/* The water's edge: a rounded, squarish outline (a superellipse) resampled at even spacing,
+   then pushed inward by smooth noise so the rock is thicker in some places than others. */
+function waterOutline(W, H, g, rand) {
+  const L = g.side, R = W - g.side, T = g.top, B = H - g.bottom;
+  const cx = (L + R) / 2, cy = (T + B) / 2, hx = (R - L) / 2, hy = (B - T) / 2;
+  const e = 2 / (g.narrow ? 4 : 5);
+  const dense = [];
+  for (let i = 0; i < 720; i++) {
+    const a = (i / 720) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+    dense.push([cx + hx * Math.sign(c) * Math.abs(c) ** e, cy + hy * Math.sign(s) * Math.abs(s) ** e]);
   }
-  // Inside the water
-  out.push('<g clip-path="url(#pc)">');
-  out.push(`<rect width="${W}" height="${H}" fill="url(#pf)"/>`);
-  out.push(`<rect width="${W}" height="${H}" filter="url(#sandgrain)" style="opacity:var(--grain)"/>`);
-  const inside = (u, v, k) => (((u - cx) / (prx * k)) ** 2 + ((v - cy) / (pry * k)) ** 2) <= 1;
-  // Submerged rocks with coralline crust
-  const rocks = mode === 'wide' ? 6 : 5;
-  for (let i = 0; i < rocks; i++) {
-    let x, y, t = 0;
-    do { const a = rand() * 6.283, d = 0.55 + rand() * 0.45; x = cx + Math.cos(a) * prx * d; y = cy + Math.sin(a) * pry * d; t++; } while (!inside(x, y, 1.05) && t < 20);
-    const s = 34 + rand() * 46;
-    out.push(`<path d="${blob(x, y, s * 1.2, s * 0.85, rand, 9, 0.14)}" style="fill:var(--pool-rock)" opacity=".85"/>`);
-    out.push(`<path d="${blob(x - s * 0.15, y - s * 0.12, s * 0.8, s * 0.5, rand, 8, 0.2)}" style="fill:var(--pool-coralline)"/>`);
-    out.push(`<path d="${blob(x - s * 0.3, y - s * 0.28, s * 0.32, s * 0.16, rand, 7, 0.2)}" style="fill:var(--pool-coralline-2)" opacity=".8"/>`);
+  const seg = dense.map((p, i) => Math.hypot(dense[(i + 1) % 720][0] - p[0], dense[(i + 1) % 720][1] - p[1]));
+  const per = seg.reduce((a, b) => a + b, 0);
+  const M = Math.max(28, Math.round(per / (g.narrow ? 34 : 46)));
+  const ph = [rand() * 6.283, rand() * 6.283, rand() * 6.283];
+  const pts = [];
+  let j = 0, acc = 0;
+  for (let k = 0; k < M; k++) {
+    const target = (k / M) * per;
+    while (acc + seg[j] < target && j < 719) { acc += seg[j]; j++; }
+    const t = seg[j] ? (target - acc) / seg[j] : 0, p = dense[j], q = dense[(j + 1) % 720];
+    let x = p[0] + (q[0] - p[0]) * t, y = p[1] + (q[1] - p[1]) * t;
+    const u = k / M;
+    const n = clamp(0.5 + 0.3 * Math.sin(6.283 * 3 * u + ph[0]) + 0.16 * Math.sin(6.283 * 8 * u + ph[1]) + 0.1 * Math.sin(6.283 * 19 * u + ph[2]) + (rand() - 0.5) * 0.12, 0, 1);
+    // Push straight in from whichever edge is closest, so the top shelf stays clear of the header.
+    const dl = x - L, dr = R - x, dt = y - T, db = B - y, m = Math.min(dl, dr, dt, db);
+    const jag = m === dt ? g.jagTop : g.jag;
+    if (m === dl) x += n * jag; else if (m === dr) x -= n * jag; else if (m === dt) y += n * jag; else y -= n * jag;
+    pts.push([x, y]);
   }
-  // Surfgrass, reaching in from the rim
-  const blades = mode === 'wide' ? 22 : 18;
-  for (let i = 0; i < blades; i++) {
-    const a = rand() * 6.283;
-    const bx = cx + Math.cos(a) * prx * 1.02, by = cy + Math.sin(a) * pry * 1.02;
-    const len = 50 + rand() * 90, bend = (rand() - 0.5) * 1.2;
-    const ex = bx - Math.cos(a + bend * 0.5) * len, ey = by - Math.sin(a + bend * 0.5) * len;
-    const mx = bx - Math.cos(a - bend) * len * 0.55, my = by - Math.sin(a - bend) * len * 0.55;
-    out.push(`<path d="M${fx(bx)},${fx(by)} Q${fx(mx)},${fx(my)} ${fx(ex)},${fx(ey)}" fill="none" style="stroke:var(${rand() < 0.5 ? '--pool-grass' : '--pool-grass-2'})" stroke-width="${fx(3 + rand() * 4)}" stroke-linecap="round" opacity=".9"/>`);
-  }
-  // Pebbles and bits of shell on the sand
-  const pebbles = mode === 'wide' ? 70 : 55;
-  const tones = ['--pool-peb-a', '--pool-peb-b', '--pool-peb-c', '--pool-peb-a'];
-  for (let i = 0; i < pebbles; i++) {
-    const x = rand() * W, y = rand() * H;
-    if (!inside(x, y, 0.98)) continue;
-    const s = 3 + rand() * 9;
-    out.push(`<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(s * 1.3)}" ry="${fx(s)}" transform="rotate(${Math.round(rand() * 180)} ${fx(x)} ${fx(y)})" style="fill:var(${tones[i % 4]})"/>`);
-    if (s > 6) out.push(`<ellipse cx="${fx(x - s * 0.35)}" cy="${fx(y - s * 0.35)}" rx="${fx(s * 0.45)}" ry="${fx(s * 0.25)}" fill="#fff" opacity=".35"/>`);
-  }
-  out.push(`<rect width="${W}" height="${H}" fill="url(#ps)"/>`);
-  out.push('</g>');
-  out.push(`<path d="${inner}" fill="none" style="stroke:var(--pool-meniscus)" stroke-width="2.5"/>`);
-  return { svg: `<svg class="pool__floor" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">${out.join('')}</svg>`, W, H, prx, pry };
+  return pts;
 }
+
+/* The rock shelf ends in a ragged line at the bottom of the hero, so the page below shows through. */
+function outerOutline(W, H, rand) {
+  const pts = [[-40, -40], [W + 40, -40], [W + 40, H - 10]];
+  const n = Math.max(6, Math.round(W / 70));
+  for (let i = n; i >= 0; i--) pts.push([(i / n) * W + (rand() - 0.5) * 18, H - 4 - rand() * 16]);
+  pts.push([-40, H - 10]);
+  let d = `M${fx(pts[0][0])},${fx(pts[0][1])}`;
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i], q = pts[i - 1];
+    d += (i > 3 && i < pts.length - 1) ? ` Q${fx(q[0])},${fx(p[1] + 7)} ${fx((q[0] + p[0]) / 2)},${fx((q[1] + p[1]) / 2)} T${fx(p[0])},${fx(p[1])}` : ` L${fx(p[0])},${fx(p[1])}`;
+  }
+  return d + 'Z';
+}
+
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const names = ['pool-rim', 'pool-rim-2', 'pool-rim-hi', 'pool-floor-1', 'pool-floor-2', 'pool-veil', 'pool-rock', 'pool-coralline', 'pool-coralline-2', 'pool-grass', 'pool-grass-2', 'pool-peb-a', 'pool-peb-b', 'pool-peb-c', 'pool-shade', 'pool-meniscus', 'grain'];
+  const c = {};
+  for (const n of names) c[n] = cs.getPropertyValue(`--${n}`).trim();
+  return c;
+}
+
+const inRect = (x, y, r, pad = 0) => x > r.x - pad && x < r.x + r.w + pad && y > r.y - pad && y < r.y + r.h + pad;
 
 /* Pick creatures: the soonest deadlines, at most two of any one kind so the pool holds a mix. */
 function pickCritters(n) {
@@ -487,59 +482,294 @@ function pickCritters(n) {
   return out;
 }
 
-function placeCritters(mode, count, geo) {
-  const { W, H, prx, pry } = geo;
-  const rand = rng(mode === 'wide' ? 77 : 707);
-  const avoid = mode === 'wide' ? [0.25, 0.75, 0.56, 0.92] : [0.04, 0.96, 0.62, 0.92];
-  const minD = mode === 'wide' ? 125 : 112;
-  const pts = [];
-  for (let t = 0; t < 4000 && pts.length < count; t++) {
-    const a = rand() * 6.283, d = Math.sqrt(rand()) * 0.8;
-    const x = W / 2 + Math.cos(a) * prx * d, y = H / 2 + Math.sin(a) * pry * d;
-    const u = x / W, v = y / H;
-    if (u > avoid[0] && u < avoid[1] && v > avoid[2] && v < avoid[3]) continue;
-    if (pts.some((p) => Math.hypot(p[0] - x, p[1] - y) < minD)) continue;
-    pts.push([x, y]);
-  }
-  return pts.map(([x, y]) => [x / W, y / H]);
-}
-
 function critterLabel(r) {
   const info = deadlineInfo(r);
   const amount = r._amount !== null ? fmtMoney(r._amount) + (r.amount_min != null && r.amount_max != null && r.amount_min !== r.amount_max ? ' max' : '') : null;
   return { info, amount };
 }
 
-function poolHtml() {
-  const mode = poolMode();
-  const geo = poolSvg(mode);
-  const critters = pickCritters(mode === 'wide' ? 10 : 8);
-  const spots = placeCritters(mode, critters.length, geo);
-  const rand = rng(31);
-  const items = critters.slice(0, spots.length).map((r, i) => {
-    const [u, v] = spots[i];
-    const { info, amount } = critterLabel(r);
-    const side = u < 0.3 ? ' critter--left' : u > 0.7 ? ' critter--right' : '';
-    const below = v < 0.42 ? ' critter--below' : '';
-    const label = `${plainTitle(r.title)}. ${CATEGORY[r.category]}${amount ? `, ${amount}` : ''}. ${info.text}.`;
-    return `<a class="critter${side}${below}${r.category === 'stipended-role' || r.category === 'scholarship' ? ' critter--sm' : ''}" href="#/o/${encodeURIComponent(r.id)}" style="left:${(u * 100).toFixed(2)}%;top:${(v * 100).toFixed(2)}%;--rot:${Math.round(rand() * 70 - 35)}deg;--d:${(-rand() * 9).toFixed(1)}s" aria-label="${esc(label)}">
+function critterHtml(r, x, y, W, rand) {
+  const { info, amount } = critterLabel(r);
+  const side = x < 130 ? ' critter--left' : x > W - 130 ? ' critter--right' : '';
+  const below = y < scene.geo.top + 150 ? ' critter--below' : '';
+  const label = `${plainTitle(r.title)}. ${CATEGORY[r.category]}${amount ? `, ${amount}` : ''}. ${info.text}.`;
+  return `<a class="critter${side}${below}${r.category === 'stipended-role' || r.category === 'scholarship' ? ' critter--sm' : ''}" href="#/o/${encodeURIComponent(r.id)}" style="left:${Math.round(x)}px;top:${Math.round(y)}px;--rot:${Math.round(rand() * 70 - 35)}deg;--d:${(-rand() * 9).toFixed(1)}s" aria-label="${esc(label)}">
       ${glyph(r.category)}
       <span class="critter__tag" aria-hidden="true"><strong>${esc(plainTitle(r.title))}</strong><span>${esc(CATEGORY[r.category])}${amount ? `, ${esc(amount)}` : ''}</span><span class="${info.soon ? 'soon' : ''}">${esc(info.text)}</span></span>
     </a>`;
+}
+
+const scene = { key: '', raf: 0, last: 0, visible: true, io: null, src: null, tmp: null, out: null, s: 1, geo: null, water: null, probe: null, avoid: [], juts: [] };
+const darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : { matches: false };
+
+/* Is (x, y) open water, at least `pad` px from the rock and clear of the text? */
+function openWater(x, y, pad, avoidPad) {
+  const { probe, water } = scene;
+  if (!probe || !water) return false;
+  for (const [dx, dy] of [[0, 0], [pad, 0], [-pad, 0], [0, pad], [0, -pad]]) if (!probe.isPointInPath(water, x + dx, y + dy)) return false;
+  if (scene.juts.some((j) => Math.hypot(j[0] - x, j[1] - y) < j[2] + pad)) return false;
+  if (avoidPad != null && scene.avoid.some((r) => inRect(x, y, r, avoidPad))) return false;
+  return true;
+}
+
+function buildPool(force) {
+  const hero = $('#hero');
+  if (!hero) return;
+  const mast = $('.masthead');
+  const W = hero.clientWidth;
+  const narrow = W < 760;
+  const mastH = mast ? Math.round(mast.getBoundingClientRect().height) : 64;
+  const base = clamp(W * 0.022, 12, 34);
+  const g = { narrow, side: base, jag: base * (narrow ? 1.1 : 0.9), top: mastH + 2, jagTop: narrow ? 10 : 16, bottom: narrow ? 24 : 36 };
+  hero.style.setProperty('--mast-h', `${mastH}px`);
+  hero.style.setProperty('--rock-x', `${Math.round(g.side + g.jag)}px`);
+  hero.style.setProperty('--water-top', `${Math.round(g.top + g.jagTop)}px`);
+  hero.style.setProperty('--rock-b', `${Math.round(g.bottom + g.jag)}px`);
+  const H = hero.clientHeight;
+  const still = reduceMotion.matches;
+  const key = `${W}x${H}x${mastH}x${darkMQ.matches}x${still}x${document.documentElement.dataset.theme || ''}`;
+  if (!force && key === scene.key) return;
+  scene.key = key;
+  stopWater();
+
+  const rand = rng(20261208 + (narrow ? 1 : 0));
+  const col = readColors();
+  const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(), h = hero.getBoundingClientRect(); return { x: r.left - h.left, y: r.top - h.top, w: r.width, h: r.height }; };
+  const textBox = box($('.hero__text', hero)), searchBox = box($('.pool__search', hero));
+  scene.avoid = [textBox, searchBox].filter(Boolean);
+  scene.geo = g;
+
+  const edge = waterOutline(W, H, g, rand);
+  const waterD = closedSpline(edge);
+  scene.water = new Path2D(waterD);
+  scene.probe = scene.probe || document.createElement('canvas').getContext('2d');
+
+  /* ----- Rock: static, drawn above the water ----- */
+  const rock = [];
+  const hi = (y) => (y < mastH + 4 ? 0 : 0.55); // no bright highlights behind the header text
+  // Big rocks that jut into the pool from the rim, away from the text.
+  scene.juts = [];
+  const nj = narrow ? 1 : 3;
+  for (let t = 0; t < 60 && scene.juts.length < nj; t++) {
+    const p = edge[Math.floor(rand() * edge.length)];
+    const r = (narrow ? 22 : 34) + rand() * (narrow ? 14 : 30);
+    if (p[1] < mastH + 30) continue;
+    if (scene.avoid.some((b) => inRect(p[0], p[1], b, r + 30))) continue;
+    if (scene.juts.some((j) => Math.hypot(j[0] - p[0], j[1] - p[1]) < 260)) continue;
+    scene.juts.push([p[0], p[1], r]);
+  }
+  rock.push(`<defs><clipPath id="wclip"><path d="${waterD}"/></clipPath><filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${narrow ? 7 : 11}"/></filter></defs>`);
+  rock.push(`<path d="${outerOutline(W, H, rand)} ${waterD}" fill-rule="evenodd" fill="${col['pool-rim']}"/>`);
+  // Shade where the rock overhangs the water, and the bright line of the meniscus.
+  rock.push(`<g clip-path="url(#wclip)"><path d="${waterD}" fill="none" stroke="${col['pool-shade']}" stroke-width="${narrow ? 30 : 52}" filter="url(#soft)"/></g>`);
+  rock.push(`<path d="${waterD}" fill="none" stroke="${col['pool-meniscus']}" stroke-width="2"/>`);
+  const boulder = (x, y, rr, wet) => {
+    const faint = y < mastH + 4, sx = 1 + rand() * 0.35, sy = 0.75 + rand() * 0.2;
+    rock.push(`<path d="${blob(x + rr * 0.12, y + rr * 0.16, rr * sx, rr * sy, rand, 8, 0.13)}" fill="#000" opacity=".16"/>`);
+    rock.push(`<path d="${blob(x, y, rr * sx, rr * sy, rand, 8, 0.13)}" fill="${col['pool-rim-2']}"${faint ? ' opacity=".5"' : ''}/>`);
+    if (hi(y) && rand() < 0.6) rock.push(`<ellipse cx="${fx(x - rr * 0.3)}" cy="${fx(y - rr * 0.32)}" rx="${fx(rr * 0.42)}" ry="${fx(rr * 0.2)}" fill="${col['pool-rim-hi']}" opacity="${hi(y)}"/>`);
+    if (wet && !faint && rand() < 0.5) rock.push(`<path d="${blob(x + (rand() - 0.5) * rr, y + rr * 0.35, rr * (0.45 + rand() * 0.3), rr * 0.28, rand, 7, 0.2)}" fill="${col['pool-coralline']}" opacity=".9"/>`);
+  };
+  // Boulders along the water's edge, some leaning into the pool.
+  const cxW = W / 2, cyW = (g.top + H - g.bottom) / 2;
+  edge.forEach((p, i) => {
+    if (i % (narrow ? 2 : 1) && rand() < 0.5) return;
+    const ux = p[0] - cxW, uy = p[1] - cyW, ul = Math.hypot(ux, uy) || 1;
+    const rr = base * (0.45 + rand() ** 2 * 0.9);
+    let out = rr * (narrow ? 0.8 : 0.35 + rand() * 0.5);
+    // Next to the words, boulders stay back on the shelf instead of leaning over the text.
+    const near = (o) => scene.avoid.some((r) => inRect(p[0] + (ux / ul) * o, p[1] + (uy / ul) * o, r, rr * 1.4 + 6));
+    for (let k = 0; k < 6 && near(out); k++) out += rr * 0.5;
+    boulder(p[0] + (ux / ul) * out, p[1] + (uy / ul) * out, rr, true);
+  });
+  // More rock filling the shelf, including boulders cut by the screen edge.
+  const fill = Math.round((W * H) / (narrow ? 9000 : 14000));
+  for (let i = 0, made = 0; i < fill * 6 && made < fill; i++) {
+    const x = -20 + rand() * (W + 40), y = -20 + rand() * (H + 10);
+    const rr = base * (0.45 + rand() ** 2 * 1.5);
+    if (scene.probe.isPointInPath(scene.water, x, y) || y > H - 24 || scene.avoid.some((r) => inRect(x, y, r, rr * 1.4 + 6))) continue;
+    boulder(x, y, rr, false); made++;
+  }
+  for (const [x, y, r] of scene.juts) {
+    rock.push(`<path d="${blob(x + 4, y + 6, r * 1.15, r * 0.95, rand, 10, 0.1)}" fill="${col['pool-shade']}" opacity=".7"/>`);
+    rock.push(`<path d="${blob(x, y, r * 1.15, r * 0.92, rand, 10, 0.1)}" fill="${col['pool-rim-2']}"/>`);
+    rock.push(`<ellipse cx="${fx(x - r * 0.3)}" cy="${fx(y - r * 0.35)}" rx="${fx(r * 0.55)}" ry="${fx(r * 0.28)}" fill="${col['pool-rim-hi']}" opacity=".5"/>`);
+    rock.push(`<path d="${blob(x + r * 0.2, y + r * 0.45, r * 0.6, r * 0.3, rand, 8, 0.2)}" fill="${col['pool-coralline']}" opacity=".9"/>`);
+  }
+
+  /* ----- Floor: under the water, drawn to an image so it can sway ----- */
+  const floor = [];
+  const flat = textBox || { x: W * 0.1, y: H * 0.3, w: W * 0.3, h: H * 0.3 };
+  const fcx = flat.x + flat.w / 2, fcy = flat.y + flat.h / 2;
+  floor.push(`<defs>
+    <radialGradient id="pf" gradientUnits="userSpaceOnUse" cx="${fx(fcx)}" cy="${fx(fcy)}" r="${fx(Math.max(W, H) * 0.95)}"><stop offset="0" stop-color="${col['pool-floor-1']}"/><stop offset=".35" stop-color="${col['pool-floor-1']}" stop-opacity=".9"/><stop offset="1" stop-color="${col['pool-floor-2']}"/></radialGradient>
+    <radialGradient id="pv"><stop offset=".45" stop-color="${col['pool-veil']}" stop-opacity=".92"/><stop offset="1" stop-color="${col['pool-veil']}" stop-opacity="0"/></radialGradient>
+    <filter id="sandgrain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 0.95  0 0 0 -2.2 1.35"/></filter>
+  </defs>`);
+  floor.push(`<rect width="${W}" height="${H}" fill="${col['pool-floor-2']}"/><rect width="${W}" height="${H}" fill="url(#pf)"/>`);
+  floor.push(`<rect width="${W}" height="${H}" filter="url(#sandgrain)" opacity="${col.grain || 0.2}"/>`);
+  // The sand flat under the words: shallow, pale, kept clear of rocks.
+  const sandFlats = [textBox, searchBox].filter(Boolean);
+  for (const b of sandFlats) floor.push(`<ellipse cx="${fx(b.x + b.w / 2)}" cy="${fx(b.y + b.h / 2)}" rx="${fx(b.w * 0.72 + 40)}" ry="${fx(b.h * 0.78 + 40)}" fill="url(#pv)"/>`);
+  const clearOf = (x, y, pad) => !sandFlats.some((b) => inRect(x, y, b, pad));
+  const sc = clamp(Math.min(W, H) / 640, 0.6, 1.25);
+  const nRocks = clamp(Math.round((W * H) / 150000), 3, 9);
+  const placed = [];
+  for (let i = 0; i < 300 && placed.length < nRocks; i++) {
+    const x = rand() * W, y = rand() * H, s = (30 + rand() * 38) * sc;
+    if (!openWater(x, y, s * 0.6) || !clearOf(x, y, s + 20)) continue;
+    if (placed.some((q) => Math.hypot(q[0] - x, q[1] - y) < (q[2] + s) * 1.6 + 40)) continue;
+    placed.push([x, y, s]);
+    floor.push(`<path d="${blob(x, y, s * 1.2, s * 0.85, rand, 9, 0.14)}" fill="${col['pool-rock']}" opacity=".85"/>`);
+    floor.push(`<path d="${blob(x - s * 0.15, y - s * 0.12, s * 0.8, s * 0.5, rand, 8, 0.2)}" fill="${col['pool-coralline']}"/>`);
+    floor.push(`<path d="${blob(x - s * 0.3, y - s * 0.28, s * 0.32, s * 0.16, rand, 7, 0.2)}" fill="${col['pool-coralline-2']}" opacity=".8"/>`);
+  }
+  // Surfgrass, reaching in from the rim.
+  edge.forEach((p) => {
+    if (rand() > (narrow ? 0.3 : 0.38)) return;
+    const a = Math.atan2(p[1] - cyW, p[0] - cxW);
+    const len = (50 + rand() * 90) * sc, bend = (rand() - 0.5) * 1.2;
+    const ex = p[0] - Math.cos(a + bend * 0.5) * len, ey = p[1] - Math.sin(a + bend * 0.5) * len;
+    if (!clearOf(ex, ey, 10)) return;
+    const mx = p[0] - Math.cos(a - bend) * len * 0.55, my = p[1] - Math.sin(a - bend) * len * 0.55;
+    floor.push(`<path d="M${fx(p[0])},${fx(p[1])} Q${fx(mx)},${fx(my)} ${fx(ex)},${fx(ey)}" fill="none" stroke="${rand() < 0.5 ? col['pool-grass'] : col['pool-grass-2']}" stroke-width="${fx(3 + rand() * 4)}" stroke-linecap="round" opacity=".9"/>`);
+  });
+  // Pebbles and bits of shell on the sand; only a few on the flat under the words.
+  const tones = ['pool-peb-a', 'pool-peb-b', 'pool-peb-c', 'pool-peb-a'];
+  const nPeb = Math.round((W * H) / 6500);
+  for (let i = 0; i < nPeb; i++) {
+    const x = rand() * W, y = rand() * H;
+    if (!scene.probe.isPointInPath(scene.water, x, y)) continue;
+    if (!clearOf(x, y, 24)) continue;
+    const s = 3 + rand() * 9;
+    floor.push(`<ellipse cx="${fx(x)}" cy="${fx(y)}" rx="${fx(s * 1.3)}" ry="${fx(s)}" transform="rotate(${Math.round(rand() * 180)} ${fx(x)} ${fx(y)})" fill="${col[tones[i % 4]]}"/>`);
+    if (s > 6) floor.push(`<ellipse cx="${fx(x - s * 0.35)}" cy="${fx(y - s * 0.35)}" rx="${fx(s * 0.45)}" ry="${fx(s * 0.25)}" fill="#fff" opacity=".35"/>`);
+  }
+
+  /* ----- Light on the surface ----- */
+  const glints = Array.from({ length: narrow ? 10 : 16 }, () => {
+    let x = 0, y = 0;
+    for (let t = 0; t < 30; t++) { x = rand() * W; y = rand() * H; if (openWater(x, y, 10, 10)) break; }
+    return `<span class="glint" style="left:${Math.round(x)}px;top:${Math.round(y)}px;--d:${(-rand() * 7).toFixed(1)}s"></span>`;
   }).join('');
-  const glints = Array.from({ length: 14 }, () => {
-    const a = rand() * 6.283, d = Math.sqrt(rand()) * 0.85;
-    return `<span class="glint" style="left:${(50 + Math.cos(a) * d * (geo.prx / geo.W) * 100).toFixed(1)}%;top:${(50 + Math.sin(a) * d * (geo.pry / geo.H) * 100).toFixed(1)}%;--d:${(-rand() * 7).toFixed(1)}s"></span>`;
-  }).join('');
-  return `<div class="pool pool--${mode}" data-mode="${mode}">
-    ${geo.svg}
-    <div class="pool__light" aria-hidden="true"><div class="caustic caustic--a"></div><div class="caustic caustic--b"></div><div class="moon"></div>${glints}</div>
-    <nav class="pool__critters" aria-label="Closing soon">${items}</nav>
-    <div class="pool__search" role="search">
-      <label for="f-q">Search listings</label>
-      <input id="f-q" type="search" placeholder="Try travel, PhD, or first-gen" value="${esc(state.q)}" autocomplete="off">
-    </div>
-  </div>`;
+  const floorSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${floor.join('')}</svg>`;
+  const pool = $('.pool', hero);
+  pool.innerHTML = `<div class="pool__water"><img class="pool__floor" alt="" width="${W}" height="${H}" decoding="async" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(floorSvg)}"></div>
+    <div class="pool__light"><div class="caustic caustic--a"></div><div class="caustic caustic--b"></div><div class="swell swell--a"></div><div class="swell swell--b"></div><div class="moon"></div>${glints}<span class="ring"></span><span class="ring"></span><span class="ring"></span></div>
+    <svg class="pool__rocks" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" focusable="false">${rock.join('')}</svg>`;
+
+  /* ----- Creatures: real listings, placed in open water ----- */
+  const picks = pickCritters(narrow ? 8 : 12);
+  const minD = narrow ? 100 : 128, spots = [];
+  for (let t = 0; t < 5000 && spots.length < picks.length; t++) {
+    const x = rand() * W, y = rand() * H;
+    if (!openWater(x, y, narrow ? 30 : 38, narrow ? 34 : 46)) continue;
+    if (spots.some((p) => Math.hypot(p[0] - x, p[1] - y) < minD)) continue;
+    spots.push([x, y]);
+  }
+  const crand = rng(31);
+  $('.pool__critters', hero).innerHTML = spots.map(([x, y], i) => critterHtml(picks[i], x, y, W, crand)).join('');
+
+  pool.querySelectorAll('.ring').forEach((ring, i) => {
+    placeRing(ring);
+    ring.style.animationDelay = `${-i * 4.3}s`;
+    ring.addEventListener('animationiteration', () => placeRing(ring));
+  });
+  paintWater(pool, W, H);
+}
+
+function placeRing(ring) {
+  const hero = $('#hero');
+  if (!hero) return;
+  const W = hero.clientWidth, H = hero.clientHeight;
+  for (let t = 0; t < 40; t++) {
+    const x = Math.random() * W, y = Math.random() * H;
+    if (openWater(x, y, 60, 30)) { ring.style.left = `${Math.round(x)}px`; ring.style.top = `${Math.round(y)}px`; return; }
+  }
+}
+
+/* The floor sways: copy it in thin rows shifted sideways, then thin columns shifted up and down,
+   each by a few pixels on slow sine waves. Thirty frames a second, only while the pool is on screen. */
+function paintWater(pool, W, H) {
+  const img = $('.pool__floor', pool);
+  if (reduceMotion.matches || !img) return;
+  const ready = img.decode ? img.decode() : new Promise((res) => { img.onload = res; });
+  ready.then(() => {
+    if (!pool.isConnected) return;
+    const s = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = Math.round(W * s), h = Math.round(H * s);
+    const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const src = mk(), tmp = mk(), out = mk();
+    const sctx = src.getContext('2d');
+    if (!sctx) return;
+    sctx.drawImage(img, 0, 0, w, h);
+    out.className = 'pool__floor pool__floor--live';
+    out.setAttribute('aria-hidden', 'true');
+    out.getContext('2d').drawImage(src, 0, 0);
+    img.after(out);
+    Object.assign(scene, { src, tmp, out, s, tctx: tmp.getContext('2d'), octx: out.getContext('2d'), w, h });
+    startWater();
+  }).catch(() => { /* the still floor image stays */ });
+}
+
+function waterFrame(now) {
+  scene.raf = requestAnimationFrame(waterFrame);
+  if (now - scene.last < 33) return;
+  scene.last = now;
+  const { src, tmp, tctx, octx, w, h, s } = scene;
+  const t = now / 1000;
+  const swell = 0.75 + 0.25 * Math.sin(t * 0.23);
+  const A = 2.4 * s * swell, band = Math.max(6, Math.round(9 * s));
+  for (let y = 0; y < h; y += band) {
+    const v = y / s;
+    const dx = A * Math.sin(v / 52 + t * 0.62) + A * 0.55 * Math.sin(v / 23 - t * 0.97);
+    tctx.drawImage(src, 0, y, w, band, dx, y, w, band);
+  }
+  for (let x = 0; x < w; x += band) {
+    const u = x / s;
+    const dy = A * 0.8 * Math.sin(u / 61 - t * 0.51) + A * 0.45 * Math.sin(u / 27 + t * 0.83);
+    octx.drawImage(tmp, x, 0, band, h, x, dy, band, h);
+  }
+}
+function startWater() {
+  if (scene.raf || !scene.out || !scene.out.isConnected || reduceMotion.matches || !scene.visible || document.hidden) return;
+  scene.raf = requestAnimationFrame(waterFrame);
+}
+function stopWater() { cancelAnimationFrame(scene.raf); scene.raf = 0; }
+document.addEventListener('visibilitychange', () => (document.hidden ? stopWater() : startWater()));
+
+/* Touch: the first tap on a creature shows its label, the second opens it. */
+let lastPointer = 'mouse';
+let poolTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(poolTimer); poolTimer = setTimeout(() => buildPool(), 140); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => buildPool());
+const rebuildPool = () => buildPool(true);
+if (darkMQ.addEventListener) { darkMQ.addEventListener('change', rebuildPool); reduceMotion.addEventListener && reduceMotion.addEventListener('change', rebuildPool); }
+
+function bindPool() {
+  const hero = $('#hero');
+  if (!hero) return;
+  buildPool(true);
+  if (scene.io) scene.io.disconnect();
+  if ('IntersectionObserver' in window) {
+    scene.io = new IntersectionObserver(([en]) => { scene.visible = en.isIntersecting; if (scene.visible) startWater(); else stopWater(); });
+    scene.io.observe(hero);
+  }
+  hero.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType || 'mouse'; }, { passive: true });
+  hero.addEventListener('click', (e) => {
+    const c = e.target.closest('.critter');
+    hero.querySelectorAll('.critter.is-open').forEach((x) => { if (x !== c) x.classList.remove('is-open'); });
+    if (!c) return;
+    if (lastPointer === 'touch' && !c.classList.contains('is-open')) { e.preventDefault(); c.classList.add('is-open'); return; }
+    // Opening a creature scrolls down to its stone in the list and lifts it up, instead of
+    // leaving the page. If the stone is filtered out or the calendar is showing, open the listing.
+    const id = decodeURIComponent(c.getAttribute('href').replace(/^#\/o\//, ''));
+    const stone = [...document.querySelectorAll('.stone[data-id]')].find((s) => s.dataset.id === id);
+    if (!stone) return;
+    e.preventDefault();
+    c.classList.remove('is-open');
+    surfaceStone(stone);
+  });
 }
 
 /* Caustics: a tileable network of light, drawn once on a canvas and slid slowly across the pool. */
@@ -574,47 +804,6 @@ function makeCaustics() {
     ctx.clearRect(0, 0, S, S); ctx.putImageData(faint, 0, 0);
     root.setProperty('--texture', `url(${c.toDataURL()})`);
   } catch (e) { /* canvas unavailable: the pool simply has no light */ }
-}
-
-/* Touch: the first tap on a creature shows its label, the second opens it. */
-let lastPointer = 'mouse';
-/* Keep the whole pool on screen when the page loads: on wide screens, shrink it so its
-   bottom edge sits inside the window instead of being cut off below the fold. */
-function fitPool() {
-  const slot = $('#pool-slot');
-  if (!slot) return;
-  slot.style.maxWidth = '';
-  if (poolMode() !== 'wide') return;
-  const top = slot.getBoundingClientRect().top + window.scrollY;
-  const pool = slot.querySelector('.pool');
-  const margin = pool ? parseFloat(getComputedStyle(pool).marginTop) || 0 : 0;
-  const avail = window.innerHeight - top - margin - 20;
-  const width = Math.max(560, avail * 2); // the wide pool is twice as wide as it is tall
-  if (width < slot.clientWidth) slot.style.maxWidth = `${Math.round(width)}px`;
-}
-let fitTimer = 0;
-window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitPool, 120); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPool);
-
-function bindPool() {
-  const pool = $('.pool');
-  fitPool();
-  if (!pool) return;
-  pool.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType || 'mouse'; }, { passive: true });
-  pool.addEventListener('click', (e) => {
-    const c = e.target.closest('.critter');
-    pool.querySelectorAll('.critter.is-open').forEach((x) => { if (x !== c) x.classList.remove('is-open'); });
-    if (!c) return;
-    if (lastPointer === 'touch' && !c.classList.contains('is-open')) { e.preventDefault(); c.classList.add('is-open'); return; }
-    // Opening a creature scrolls down to its stone in the list and lifts it up, instead of
-    // leaving the page. If the stone is filtered out or the calendar is showing, open the listing.
-    const id = decodeURIComponent(c.getAttribute('href').replace(/^#\/o\//, ''));
-    const stone = [...document.querySelectorAll('.stone[data-id]')].find((s) => s.dataset.id === id);
-    if (!stone) return;
-    e.preventDefault();
-    c.classList.remove('is-open');
-    surfaceStone(stone);
-  });
 }
 
 function surfaceStone(stone) {
@@ -670,20 +859,26 @@ function filtersPanel() {
 
 function renderShell(view) {
   shellView = view;
+  document.body.classList.add('on-pool'); // the header sits on the pool's rock shelf
   const list = applyFilters();
-  main().innerHTML = `${sampleBanner()}
-    <div class="wrap">
-      <section class="hero" aria-labelledby="hero-h">
-        <div class="hero__intro">
+  main().innerHTML = `<section class="hero" id="hero" aria-labelledby="hero-h">
+      <div class="pool" aria-hidden="true"></div>
+      <div class="hero__content">
+        <div class="hero__text">
           <h1 id="hero-h">UC San Diego money that isn’t on Handshake.</h1>
-          <div class="hero__text">
-            <p class="hero__lede">Fellowships, grants, scholarships, travel funds, paid research, and stipended student roles, each checked against its official page.</p>
-            <p class="pool__hint">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</p>
-          </div>
+          <p class="hero__lede">Fellowships, grants, scholarships, travel funds, paid research, and stipended student roles, each checked against its official page.</p>
+          <p class="pool__hint">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</p>
         </div>
-        <div id="pool-slot">${poolHtml()}</div>
-        <div id="tide-slot">${tideChart(list, true)}</div>
-      </section>
+        <div class="pool__search" role="search">
+          <label for="f-q">Search listings</label>
+          <input id="f-q" type="search" placeholder="Try travel, PhD, or first-gen" value="${esc(state.q)}" autocomplete="off">
+        </div>
+      </div>
+      <nav class="pool__critters" aria-label="Closing soon"></nav>
+    </section>
+    ${sampleBanner()}
+    <div class="wrap">
+      <div id="tide-slot">${tideChart(list, true)}</div>
       <div class="browse">
         ${filtersPanel()}
         <section aria-labelledby="results-count">
@@ -1161,6 +1356,7 @@ function route() {
   else if (parts[0] === 'about') { nav = 'about'; renderAbout(); }
   else { document.title = `${CONFIG.SITE_NAME}: UC San Diego money beyond Handshake`; renderShell('list'); }
   setNav(nav);
+  document.body.classList.toggle('on-pool', !!$('#hero'));
   const h = $('#page-h');
   if (h) { window.scrollTo(0, 0); h.focus({ preventScroll: true }); }
   else if (prevShell !== null && prevShell !== shellView) { /* switched list/calendar: keep position */ }
@@ -1245,30 +1441,11 @@ function bindWaves() {
   });
 }
 
-/* Redraw the pool when the screen switches between wide and tall shapes. */
-function bindResize() {
-  const onChange = () => {
-    const slot = $('#pool-slot');
-    if (!slot) return;
-    const cur = slot.querySelector('.pool');
-    if (cur && cur.dataset.mode === poolMode()) return;
-    const q = $('#f-q'), focused = document.activeElement === q, val = q ? q.value : state.q, pos = q ? q.selectionStart : null;
-    slot.innerHTML = poolHtml();
-    bindPool();
-    const nq = $('#f-q'); nq.value = val;
-    bindSearch();
-    if (focused) { nq.focus(); if (pos !== null) nq.setSelectionRange(pos, pos); }
-  };
-  if (narrowMQ.addEventListener) narrowMQ.addEventListener('change', onChange);
-  else if (narrowMQ.addListener) narrowMQ.addListener(onChange);
-}
-
 /* ---------- Boot ---------- */
 async function boot() {
   makeCaustics();
   bindRipples();
   bindWaves();
-  bindResize();
   try {
     let records;
     if (Array.isArray(window.__TIDEPOOL_DATA__)) records = window.__TIDEPOOL_DATA__;

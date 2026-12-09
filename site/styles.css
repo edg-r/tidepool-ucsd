@@ -45,8 +45,9 @@
   --pool-grass: #3B8A57; --pool-grass-2: #6CB47A;
   --pool-peb-a: #EEE7D6; --pool-peb-b: #A9B6B0; --pool-peb-c: #84928D;
   --pool-shade: rgba(8, 52, 58, 0.5); --pool-meniscus: rgba(255, 255, 255, 0.5);
+  --pool-veil: #D6F1E8; --swell: rgba(255, 255, 255, 0.26); --ring: rgba(255, 255, 255, 0.8);
   --grain: 0.28; --moon: 0;
-  --caustic-opacity: 0.55; --caustic-blend: screen;
+  --caustic-opacity: 0.45; --caustic-blend: screen;
   --texture-opacity: 0.5;
 
   /* Type */
@@ -86,6 +87,7 @@
     --pool-grass: #275F45; --pool-grass-2: #3C855A;
     --pool-peb-a: #6E7E7C; --pool-peb-b: #44585A; --pool-peb-c: #304245;
     --pool-shade: rgba(1, 10, 14, 0.66); --pool-meniscus: rgba(180, 230, 255, 0.4);
+    --pool-veil: #082A31; --swell: rgba(150, 215, 245, 0.07); --ring: rgba(154, 245, 226, 0.4); --hero-ink-2: #C2DCD8;
     --caustic-opacity: 0.11; --texture-opacity: 0.12; --grain: 0.08; --moon: 1;
     color-scheme: dark;
   }
@@ -111,6 +113,7 @@
   --pool-grass: #275F45; --pool-grass-2: #3C855A;
   --pool-peb-a: #6E7E7C; --pool-peb-b: #44585A; --pool-peb-c: #304245;
   --pool-shade: rgba(1, 10, 14, 0.66); --pool-meniscus: rgba(180, 230, 255, 0.4);
+  --pool-veil: #082A31; --swell: rgba(150, 215, 245, 0.07); --ring: rgba(154, 245, 226, 0.4); --hero-ink-2: #C2DCD8;
   --caustic-opacity: 0.11; --texture-opacity: 0.12; --grain: 0.08; --moon: 1;
   color-scheme: dark;
 }
@@ -175,47 +178,72 @@ main:focus { outline: none; }
   .nav a { padding: 8px 9px; }
   .waves { padding: 6px 9px; }
   .waves__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .nav { order: 3; width: 100%; justify-content: space-between; }
+  .masthead__row > nav { order: 3; width: 100%; }
+  .nav { justify-content: space-between; }
 }
 
 /* Sample banner */
 .sample-note { background: var(--sand); color: var(--ink); font-size: var(--step--1); }
 .sample-note p { margin: 0; padding: 8px 0; }
 
-/* ---------- Hero: the pool ---------- */
-.hero { padding: 26px 0 0; }
-.hero h1 { font-size: var(--step-4); max-width: 17ch; line-height: 1.06; letter-spacing: -0.015em; }
-.hero__lede { font-size: var(--step-1); color: var(--ink-2); max-width: 56ch; margin: 14px 0 0; line-height: 1.5; }
-#pool-slot { margin-inline: auto; }
-/* Wide screens: headline and intro side by side, so the pool rises into view. */
-@media (min-width: 900px) {
-  .hero__intro { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 48px; align-items: end; }
-  .hero__intro h1 { font-size: clamp(2.25rem, 4.2vw, 3.5rem); }
-  .hero__text .hero__lede { margin-top: 0; }
+/* ---------- Hero: the pool fills the first screen ----------
+   Layers, bottom to top: the floor (a still image, then a swaying canvas), light on the water,
+   the rock shelf (still and dry), the words and search, the creatures. app.js draws the scene
+   at the hero's real size and sets --mast-h, --rock-x, --water-top and --rock-b. */
+.on-pool .masthead {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 6;
+  /* The header sits on wet granite in both modes, so it takes pale ink. */
+  --ink: #EEF6F3; --deep: #CDEFE6; --on-deep: #0F3B40; --focus: #9AF5E2; --stone-line: rgba(238, 246, 243, 0.38);
 }
+.on-pool .nav a:hover, .on-pool .waves:hover { background: rgba(238, 246, 243, 0.13); }
+.on-pool .nav a[aria-current="page"]:hover { background: var(--deep); }
+.on-pool .waves[aria-pressed="true"] { border-color: transparent; }
 
-.pool { position: relative; margin-top: 22px; aspect-ratio: 1000 / 500; isolation: isolate; }
-.pool--tall { aspect-ratio: 600 / 760; margin-left: -6px; margin-right: -6px; }
-.pool__floor { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.pool__light {
-  position: absolute; inset: 9% 7%; overflow: hidden; pointer-events: none; border-radius: 50%;
-  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column;
+  min-height: 640px; min-height: 100vh; min-height: 100svh;
 }
-.pool--tall .pool__light { inset: 6% 7%; }
+.pool { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.pool__water, .pool__light { position: absolute; inset: 0; overflow: hidden; }
+.pool__water { background: var(--pool-floor-2); }
+.pool__floor { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.pool__rocks { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; overflow: hidden; }
+
+/* Caustics: two tiles of light drifting against each other. */
 .caustic {
-  position: absolute; inset: -60%; background-image: var(--caustic, none); background-size: 300px 300px;
+  position: absolute; inset: -220px; background-image: var(--caustic, none); background-size: 300px 300px;
   opacity: var(--caustic-opacity); mix-blend-mode: var(--caustic-blend); will-change: transform;
 }
-.moon { position: absolute; left: 58%; top: 18%; width: 34%; height: 22%; border-radius: 50%; opacity: var(--moon);
-  background: radial-gradient(closest-side, rgba(225, 240, 255, 0.32), rgba(200, 230, 255, 0.08) 60%, transparent); }
-@media (prefers-reduced-motion: no-preference) { .moon { animation: shimmer 11s ease-in-out infinite alternate; } @keyframes shimmer { to { transform: translate(-4%, 3%) scale(1.06, 0.94); } } }
 .caustic--b { background-size: 420px 420px; opacity: calc(var(--caustic-opacity) * 0.8); }
+/* Swells: broad, soft brightenings where the surface bulges and focuses the light. */
+.swell {
+  position: absolute; width: 72%; height: 86%; border-radius: 50%; will-change: transform;
+  background: radial-gradient(closest-side, var(--swell), transparent);
+}
+.swell--a { left: -12%; top: 4%; }
+.swell--b { right: -18%; bottom: -16%; width: 64%; }
+.moon { position: absolute; left: 60%; top: 16%; width: 30%; height: 22%; border-radius: 50%; opacity: var(--moon);
+  background: radial-gradient(closest-side, rgba(225, 240, 255, 0.3), rgba(200, 230, 255, 0.07) 60%, transparent); }
+/* Rings from a drip somewhere on the pool, one every few seconds. */
+.ring {
+  position: absolute; width: 190px; height: 190px; margin: -95px 0 0 -95px; border-radius: 50%; opacity: 0;
+  border: 1.5px solid var(--ring); transform: scale(0.08);
+}
+.ring::after { content: ""; position: absolute; inset: 24%; border-radius: 50%; border: 1px solid var(--ring); opacity: 0.7; }
 @media (prefers-reduced-motion: no-preference) {
   .caustic--a { animation: drift-a 46s ease-in-out infinite alternate; }
   .caustic--b { animation: drift-b 63s ease-in-out infinite alternate; }
-  @keyframes drift-a { from { transform: translate3d(0, 0, 0) rotate(0deg); } to { transform: translate3d(-14%, 9%, 0) rotate(4deg); } }
-  @keyframes drift-b { from { transform: translate3d(-6%, 4%, 0) rotate(-3deg); } to { transform: translate3d(10%, -8%, 0) rotate(2deg); } }
+  @keyframes drift-a { from { transform: translate3d(0, 0, 0) rotate(0deg); } to { transform: translate3d(-150px, 95px, 0) rotate(1.5deg); } }
+  @keyframes drift-b { from { transform: translate3d(-60px, 40px, 0) rotate(-1deg); } to { transform: translate3d(110px, -90px, 0) rotate(1deg); } }
+  .swell--a { animation: swell-a 21s ease-in-out infinite alternate; }
+  .swell--b { animation: swell-b 29s ease-in-out infinite alternate; }
+  @keyframes swell-a { from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; } to { transform: translate3d(48%, 12%, 0) scale(1.18, 1.08); opacity: 1; } }
+  @keyframes swell-b { from { transform: translate3d(0, 0, 0) scale(1.1); opacity: 1; } to { transform: translate3d(-42%, -20%, 0) scale(0.92, 1); opacity: 0.5; } }
+  .moon { animation: shimmer 11s ease-in-out infinite alternate; }
+  @keyframes shimmer { to { transform: translate(-4%, 3%) scale(1.06, 0.94); } }
+  .ring { animation: drip 13s cubic-bezier(.2, .6, .35, 1) infinite; }
+  @keyframes drip { 0% { opacity: 0; transform: scale(0.08); } 3% { opacity: 0.85; } 38% { opacity: 0; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
 }
 
 /* Bioluminescent glints: night pool only */
@@ -228,9 +256,28 @@ main:focus { outline: none; }
   @keyframes glow { 0%, 100% { opacity: 0.05; } 45% { opacity: 0.85; } 60% { opacity: 0.3; } }
 }
 
+/* The words rest on the sand flat in the shallows; the search floats just below them. */
+.hero__content {
+  position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column;
+  width: min(1148px, 100% - 2 * (var(--rock-x, 40px) + 24px)); margin-inline: auto;
+  padding: calc(var(--water-top, 100px) + 40px) 0 calc(var(--rock-b, 60px) + 26px);
+  gap: 250px; /* phones: open water for the creatures between the words and the search */
+  pointer-events: none;
+}
+.hero__content > * { pointer-events: auto; }
+.hero h1 { font-size: clamp(2.125rem, 8.4vw, 2.6rem); max-width: 15ch; line-height: 1.04; letter-spacing: -0.015em; }
+.hero__lede { font-size: var(--step-1); color: var(--ink); max-width: 40ch; margin: 16px 0 0; line-height: 1.45; }
+.pool__hint { margin: 12px 0 0; font-size: var(--step--1); color: var(--hero-ink-2, var(--ink-2)); max-width: 46ch; }
+@media (min-width: 760px) {
+  .hero__content { justify-content: center; gap: 22px; padding-top: calc(var(--water-top, 100px) + 18px); padding-bottom: calc(var(--rock-b, 60px) + 18px); }
+  .hero__text, .pool__search { width: min(100%, 60%, 35rem); }
+  .hero h1 { font-size: clamp(2.5rem, 4.1vw, 4.1rem); }
+}
+
 /* Creatures: each one is a real listing that closes soon */
+.pool__critters { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .critter {
-  position: absolute; z-index: 2; width: 66px; height: 66px; margin: -33px 0 0 -33px;
+  position: absolute; z-index: 2; width: 66px; height: 66px; margin: -33px 0 0 -33px; pointer-events: auto;
   display: grid; place-items: center; border-radius: 50%; color: inherit; text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -240,9 +287,11 @@ main:focus { outline: none; }
 }
 .critter svg { position: relative; width: 58px; height: 58px; transform: rotate(var(--rot, 0deg)); transition: transform 0.35s cubic-bezier(.3, .7, .3, 1); }
 .critter--sm svg { width: 48px; height: 48px; }
-.pool--wide .critter { width: 80px; height: 80px; margin: -40px 0 0 -40px; }
-.pool--wide .critter svg { width: 70px; height: 70px; }
-.pool--wide .critter--sm svg { width: 58px; height: 58px; }
+@media (min-width: 760px) {
+  .critter { width: 80px; height: 80px; margin: -40px 0 0 -40px; }
+  .critter svg { width: 70px; height: 70px; }
+  .critter--sm svg { width: 58px; height: 58px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .critter svg { animation: sway 9s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
   @keyframes sway {
@@ -274,14 +323,14 @@ main:focus { outline: none; }
 
 /* The search sits on the water's surface */
 .pool__search {
-  position: absolute; z-index: 4; left: 50%; top: 74%; width: min(500px, 62%); transform: translate(-50%, -50%);
+  position: relative; margin-top: auto;
   padding: 12px 14px 14px; background: rgba(247, 249, 245, 0.9);
   -webkit-backdrop-filter: blur(6px) saturate(1.2); backdrop-filter: blur(6px) saturate(1.2);
   border-radius: 30px 38px 32px 40px / 34px 28px 38px 30px;
   box-shadow: 0 18px 30px -16px rgba(4, 36, 40, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   color: #0F3B40;
 }
-.pool--tall .pool__search { top: 76%; width: 80%; }
+@media (min-width: 760px) { .pool__search { margin-top: 0; } }
 .pool__search label { display: block; font-weight: 700; font-size: var(--step--1); margin: 0 0 6px 6px; color: #0F3B40; }
 .pool__search input {
   width: 100%; padding: 11px 16px; font-size: 1.125rem; color: #0F3B40;
@@ -298,10 +347,8 @@ main:focus { outline: none; }
 :root[data-theme="dark"] .pool__search label { color: var(--ink); }
 :root[data-theme="dark"] .pool__search input { background: #061A20; color: var(--ink); border-color: rgba(160, 220, 214, 0.3); }
 
-.pool__hint { margin: 10px 0 0; font-size: var(--step--1); color: var(--ink-2); max-width: 70ch; }
-
 /* ---------- Tide table: deadlines per month ---------- */
-.tide { margin: 26px 0 0; }
+.tide { margin: 30px 0 0; }
 .tide__caption { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; font-size: var(--step--1); color: var(--ink-2); margin-bottom: 6px; }
 .tide__caption strong { color: var(--ink); font-family: var(--font-display); font-weight: 400; font-size: var(--step-1); }
 /* Tide prediction chart: datum line, height gridlines, a half-cosine water curve,
@@ -667,7 +714,8 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-  .caustic, .critter svg, .glint, .moon { animation: none !important; }
+  .caustic, .critter svg, .glint, .moon, .swell, .ring { animation: none !important; }
+  .ring { display: none; }
   .ripple { display: none; }
 }
 

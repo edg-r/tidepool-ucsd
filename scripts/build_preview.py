@@ -14,6 +14,9 @@ args = ap.parse_args()
 
 site = pathlib.Path(__file__).resolve().parent.parent / "site"
 css = (site / "styles.css").read_text()
+# Inline previews size their frame to the content, so a viewport-height hero would grow without end.
+# Swap viewport-height units for a fixed height (100vh -> 760px) in the preview copy only.
+css = re.sub(r"(\d+(?:\.\d+)?)(dvh|svh|lvh|vh)\b", lambda m: f"{float(m.group(1)) * 7.6:g}px", css)
 js = (site / "app.js").read_text()
 data = json.loads((site / "opportunities.json").read_text())
 index = (site / "index.html").read_text()
