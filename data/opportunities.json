@@ -33,6 +33,26 @@
   "description": "Live in the residential community at Thurgood Marshall College, support residents, organize programs and respond to concerns as a member of Residence Life."
  },
  {
+  "id": "scan-c-garfin",
+  "title": "Dr. Steven Robert Garfin Medical Student Excellence in Orthopaedic Surgery Award",
+  "sponsor": "Department of Orthopaedic Surgery",
+  "category": "award",
+  "audience": [
+   "professional"
+  ],
+  "source_url": "https://ortho.ucsd.edu/education/medical-student-opportunities/award-opportunities.html",
+  "description": "Recognizes an exceptional graduating medical student who intends to specialize in orthopaedic surgery.",
+  "eligibility": "Fourth-year UC San Diego medical student in the graduating class pursuing orthopaedic surgery.",
+  "amount_min": 1500,
+  "amount_max": 1500,
+  "amount_text": "$1,500",
+  "deadline": "2027-01-04",
+  "notes": "Presented at the School of Medicine awards ceremony.",
+  "last_verified": "2026-12-08",
+  "status": "open",
+  "sponsor_type": "department"
+ },
+ {
   "id": "role-muir-house-advisor",
   "title": "House Advisor at John Muir College",
   "sponsor": "John Muir College",
@@ -628,6 +648,28 @@
   "notes": "The application portal gives a cutoff timestamp of January 16, 2027 at 08:00 UTC."
  },
  {
+  "id": "scan-c-rimse-undergrad",
+  "title": "Research Immersion in Materials Science and Engineering Summer Schools Funding",
+  "sponsor": "UC San Diego Materials Research Science and Engineering Center",
+  "category": "research-program",
+  "audience": [
+   "undergraduate"
+  ],
+  "source_url": "https://mrsec.ucsd.edu/rimse/",
+  "description": "Offers hands-on summer research training and a discovery project. Selected participants receive a stipend, summer housing, and travel reimbursement.",
+  "eligibility": "Current UC San Diego undergraduates and incoming fall 2027 UC San Diego transfer students can apply in separate categories.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": "2027-01-15",
+  "notes": "Funding is variable. Award amounts are specified in acceptance letters. The deadline is January 15, 2027 for current UC San Diego undergraduates and April 30, 2027 for admitted fall 2027 transfer students.",
+  "last_verified": "2026-12-08",
+  "deadline_text": "January 15, 2027 for current students and April 30, 2027 for admitted transfers",
+  "status": "open",
+  "pay_type": "stipend",
+  "sponsor_type": "research-center"
+ },
+ {
   "id": "grad-gpsa-travel",
   "title": "GPSA Travel Grant",
   "sponsor": "Graduate and Professional Student Association",
@@ -656,6 +698,52 @@
   "contact": "gpsatravel@ucsd.edu",
   "status": "upcoming",
   "notes": "The winter window opens January 4, 2027. Older references may call this the Graduate Student Association travel grant."
+ },
+ {
+  "id": "scan-x-uchri-white",
+  "title": "Andrew Vincent White and Florence Wales White Graduate Student Scholarship",
+  "sponsor": "University of California Humanities Research Institute",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "phd"
+  ],
+  "eligibility": "Full-time UC humanities or humanistic social science doctoral students in good standing with a medicine-focused dissertation. Candidates must advance by June 30, 2027.",
+  "description": "Provides six to nine months of stipend support for dissertation writing.",
+  "amount_min": null,
+  "amount_max": 27000,
+  "deadline": "2027-01-19",
+  "cycle": "annual",
+  "pay_type": "stipend",
+  "status": "open",
+  "source_url": "https://uchri.org/grants/medicine-humanities-the-andrew-vincent-white-and-florence-wales-white-graduate-student-scholarship-2027-28/",
+  "apply_url": null,
+  "contact": "grants@hri.uci.edu",
+  "last_verified": "2026-12-08",
+  "notes": null
+ },
+ {
+  "id": "scan-x-uchri-dissertation",
+  "title": "Graduate Student Dissertation Support",
+  "sponsor": "University of California Humanities Research Institute",
+  "sponsor_type": "uc-system",
+  "category": "grant",
+  "audience": [
+   "phd"
+  ],
+  "eligibility": "UC humanities and humanistic social science doctoral candidates in good standing who have completed at least one dissertation chapter.",
+  "description": "Supports direct dissertation research expenses such as travel, supplies and eligible summer institutes.",
+  "amount_min": null,
+  "amount_max": 2000,
+  "deadline": "2027-01-19",
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "open",
+  "source_url": "https://uchri.org/grants/graduate-student-dissertation-support-2027-28/",
+  "apply_url": null,
+  "contact": "grants@hri.uci.edu",
+  "last_verified": "2026-12-08",
+  "notes": null
  },
  {
   "id": "ug-stars",
@@ -856,6 +944,52 @@
   "notes": "The public source does not specify the award amount."
  },
  {
+  "id": "scan-x-uceap-global",
+  "title": "Global Scholarship",
+  "sponsor": "University of California Education Abroad Program",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "UC students who meet the scholarship requirements and are selected for an eligible Education Abroad Program.",
+  "description": "Awards $1,000 for summer or $2,000 for fall, spring or full academic-year programs.",
+  "amount_min": 1000,
+  "amount_max": 2000,
+  "deadline": "2027-02-15",
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "upcoming",
+  "source_url": "https://uceap.universityofcalifornia.edu/apply/scholarships",
+  "apply_url": "https://uc-eap-ucop.academicworks.com/",
+  "contact": "scholarships@uceap.universityofcalifornia.edu",
+  "last_verified": "2026-12-08",
+  "notes": "February 15 is the published summer deadline. The fall deadline is March 15. The spring deadline is September 15."
+ },
+ {
+  "id": "scan-x-uceap-mexico-lindo",
+  "title": "Potter-Engelskirger México Lindo y Querido Scholarship",
+  "sponsor": "University of California Education Abroad Program",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "UC students selected for a summer Education Abroad Program in Mexico.",
+  "description": "Supports summer study in Mexico.",
+  "amount_min": 1200,
+  "amount_max": 1200,
+  "deadline": "2027-02-15",
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "upcoming",
+  "source_url": "https://uceap.universityofcalifornia.edu/apply/scholarships",
+  "apply_url": "https://uc-eap-ucop.academicworks.com/",
+  "contact": "scholarships@uceap.universityofcalifornia.edu",
+  "last_verified": "2026-12-08",
+  "notes": "Check the scholarship portal for the deadline for your program term."
+ },
+ {
   "id": "ug-field-science-fellowship",
   "title": "University of California Nature Field Science Fellowship",
   "sponsor": "University of California Nature",
@@ -970,6 +1104,26 @@
   "status": "upcoming",
   "last_verified": "2026-12-08",
   "notes": "UC San Diego study abroad and financial aid advisers certify the underlying Gilman application. The sponsor publishes the schedule at https://www.gilmanscholarship.org/applicants/deadlines-and-timeline/."
+ },
+ {
+  "id": "scan-c-pmr-book",
+  "title": "Physical Medicine and Rehabilitation Book Award in Orthopaedic Surgery",
+  "sponsor": "Department of Orthopaedic Surgery",
+  "category": "award",
+  "audience": [
+   "professional"
+  ],
+  "source_url": "https://ortho.ucsd.edu/education/medical-student-opportunities/award-opportunities.html",
+  "description": "Supports aspiring physiatrists in the School of Medicine.",
+  "eligibility": "Full-time fourth-year UC San Diego medical student applying to a physical medicine and rehabilitation residency who has completed a relevant clinical rotation and demonstrated leadership and service.",
+  "amount_min": null,
+  "amount_max": 250,
+  "amount_text": "Maximum $250",
+  "deadline": "2027-03-01",
+  "notes": "See the department page for application materials.",
+  "last_verified": "2026-12-08",
+  "status": "open",
+  "sponsor_type": "department"
  },
  {
   "id": "ug-alan-turing",
@@ -1523,6 +1677,30 @@
   "source_url": "https://ucsd.academicworks.com/opportunities/6343"
  },
  {
+  "id": "scan-x-cmaa-sd",
+  "title": "San Diego Regional Chapter Student Scholarship",
+  "sponsor": "Construction Management Association of America San Diego Regional Chapter",
+  "sponsor_type": "external-local",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate",
+   "masters"
+  ],
+  "eligibility": "Full-time students in eligible architecture, engineering or construction-focused degree programs in San Diego or Imperial County, with at least a 3.0 GPA. Includes bachelor’s and master’s students.",
+  "description": "Supports students interested in construction management. Recipients must be able to attend the chapter’s May 6, 2027 banquet.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": "2027-03-05",
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "open",
+  "source_url": "https://cmaa-sd.org/Student_Outreach",
+  "apply_url": "https://cmaa-sd.org/Student_Outreach",
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "Awards vary at the scholarship committee’s discretion."
+ },
+ {
   "id": "ug-beinecke",
   "title": "Beinecke Scholarship",
   "sponsor": "The Beinecke Scholarship Program",
@@ -1664,6 +1842,30 @@
   "contact": "RadyGradAdmissions@ucsd.edu",
   "status": "open",
   "notes": "Fall 2027 full-time MBA application calendar: https://rady.ucsd.edu/programs/mba/admissions/"
+ },
+ {
+  "id": "scan-x-alianza-mx-short-stays",
+  "title": "Short-Term Research in Mexico for UC Graduate Students",
+  "sponsor": "University of California Alianza MX",
+  "sponsor_type": "uc-system",
+  "category": "grant",
+  "audience": [
+   "masters",
+   "phd"
+  ],
+  "eligibility": "UC graduate students in good standing. The previous call included master’s and doctoral students and required a host researcher in Mexico.",
+  "description": "Funds short research stays in Mexico for up to three months.",
+  "amount_min": null,
+  "amount_max": 5750,
+  "deadline": "2027-04-30",
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "upcoming",
+  "source_url": "https://alianzamx.universityofcalifornia.edu/",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "Sponsor schedules publication of the 2027–28 call for February 2027. Check the new call for detailed eligibility and budget rules."
  },
  {
   "id": "grad-china-center-fellowship",
@@ -1809,6 +2011,27 @@
   "last_verified": "2026-12-08",
   "notes": "A next application cycle and cutoff are unconfirmed. The scholarship portal lists eligible majors and a GPA threshold but does not specify the degree level.",
   "source_url": "https://ucsd.academicworks.com/opportunities/6249"
+ },
+ {
+  "id": "scan-c-kamil-media",
+  "title": "Adam D. Kamil Media Awards",
+  "sponsor": "Department of Visual Arts",
+  "category": "award",
+  "audience": [
+   "undergraduate"
+  ],
+  "source_url": "https://visarts.ucsd.edu/undergrad/scholarships.html",
+  "description": "Recognizes undergraduate media work with a grand prize and two finalist prizes. Selected submissions are exhibited in the Adam D. Kamil Gallery.",
+  "eligibility": "Enrolled UC San Diego undergraduates.",
+  "amount_min": 2000,
+  "amount_max": 4000,
+  "amount_text": "$4,000 grand prize and two $2,000 finalist awards",
+  "deadline": null,
+  "notes": "The department page lists the 2026 form. The next deadline is unpublished.",
+  "last_verified": "2026-12-08",
+  "cycle": "annual",
+  "status": "closed-recurring",
+  "sponsor_type": "department"
  },
  {
   "id": "role-admissions-campus-ambassador",
@@ -7105,6 +7328,29 @@
   "source_url": "https://thebasement.ucsd.edu/programs/basement-launchpad/index.html"
  },
  {
+  "id": "scan-c-basic-needs-emergency",
+  "title": "Basic Needs Emergency Grant",
+  "sponsor": "The Hub Basic Needs Center",
+  "category": "grant",
+  "audience": [
+   "all-students"
+  ],
+  "source_url": "https://basicneeds.ucsd.edu/financial-security/basic-needs-emergency-grant.html",
+  "description": "Provides case-by-case emergency funding for qualifying expenses such as food, housing, or care for dependents.",
+  "eligibility": "Actively enrolled UC San Diego students experiencing an unexpected financial hardship and demonstrating financial need.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "Award amount depends on the case and available funds.",
+  "last_verified": "2026-12-08",
+  "cycle": "rolling",
+  "status": "open",
+  "application_method": "Meet with a professional staff member for a one-on-one assessment and possible referral",
+  "contact": "basicneeds@ucsd.edu",
+  "sponsor_type": "student-affairs"
+ },
+ {
   "id": "ug-bay-area-alumni",
   "title": "Bay Area Alumni Scholarship",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -8353,6 +8599,30 @@
   "source_url": "https://fas.ucsd.edu/types/scholarships/entering-freshmen.html"
  },
  {
+  "id": "scan-c-chem-bio-travel",
+  "title": "Chemistry and Biochemistry Graduate Travel Award",
+  "sponsor": "Department of Chemistry and Biochemistry",
+  "category": "travel-funding",
+  "audience": [
+   "masters",
+   "phd"
+  ],
+  "source_url": "https://prod.chem.ucsd.edu/graduate-program/doctoral-program/travel-application.html",
+  "description": "Provides one award per student to reimburse conference registration, transportation, or lodging.",
+  "eligibility": "UC San Diego Chemistry and Biochemistry Ph.D. or thesis-track master’s student presenting a conference talk or poster.",
+  "amount_min": null,
+  "amount_max": 500,
+  "amount_text": "Maximum $500",
+  "deadline": null,
+  "notes": "No fixed deadline is published.",
+  "last_verified": "2026-12-08",
+  "cycle": "rolling",
+  "deadline_text": "At least three weeks before travel",
+  "pay_type": "reimbursement",
+  "application_method": "Online form with supporting materials",
+  "sponsor_type": "department"
+ },
+ {
   "id": "ug-chen-del-pero",
   "title": "Chen Del Pero Endowed Scholarship",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -8440,6 +8710,27 @@
   "source_url": "https://studyabroad.ucsd.edu/students/funding/scholarships.html"
  },
  {
+  "id": "scan-c-revelle-norris",
+  "title": "Christine Norris Essay Scholarship Award",
+  "sponsor": "Revelle College Humanities Program",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "source_url": "https://revelle.ucsd.edu/humanities/norris-award/index.html",
+  "description": "Recognizes Revelle Humanities writing, with attention to originality, voice, and scholarship.",
+  "eligibility": "Students in Revelle Humanities nominated by faculty or teaching assistants.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "Award amount and next deadline are not published.",
+  "last_verified": "2026-12-08",
+  "nomination_required": true,
+  "application_method": "Faculty or teaching assistant nomination",
+  "sponsor_type": "college"
+ },
+ {
   "id": "ug-clayton-brace",
   "title": "Clayton H. Brace Scholarship",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -8467,6 +8758,26 @@
   "last_verified": "2026-12-08",
   "notes": "Next award-specific cutoff is unconfirmed.",
   "source_url": "https://fas.ucsd.edu/types/scholarships/entering-freshmen.html"
+ },
+ {
+  "id": "scan-c-cog-sci-travel",
+  "title": "Cognitive Science Department Graduate Travel Funds",
+  "sponsor": "Department of Cognitive Science",
+  "category": "travel-funding",
+  "audience": [
+   "phd"
+  ],
+  "source_url": "https://cogsci.ucsd.edu/graduates/phd-program/travel-funds.html",
+  "description": "Department funds support graduate research travel and prioritize domestic requests.",
+  "eligibility": "Cognitive Science doctoral students requesting departmental travel funding.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "The page reports a historical $500 limit. Current amount and deadline are unconfirmed.",
+  "last_verified": "2026-12-08",
+  "pay_type": "reimbursement",
+  "sponsor_type": "department"
  },
  {
   "id": "role-college-corps",
@@ -8503,6 +8814,31 @@
   "description": "Serve with a community partner in education, climate action, food security, or public health."
  },
  {
+  "id": "scan-x-sdaep-college",
+  "title": "College Student Scholarship",
+  "sponsor": "Association of Environmental Professionals San Diego Chapter",
+  "sponsor_type": "external-local",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate",
+   "masters",
+   "phd"
+  ],
+  "eligibility": "Local undergraduate and graduate students pursuing environmental careers.",
+  "description": "Provides a monetary award and complimentary admission to one chapter event.",
+  "amount_min": null,
+  "amount_max": 2000,
+  "deadline": null,
+  "cycle": "annual",
+  "pay_type": null,
+  "status": "closed-recurring",
+  "source_url": "https://sd.califaep.org/student_chapters.php",
+  "apply_url": null,
+  "contact": "sdaepstudentoutreach@gmail.com",
+  "last_verified": "2026-12-08",
+  "notes": "Maximum shown is for the 2026 award. That application closed September 4, 2026."
+ },
+ {
   "id": "ug-cob-kibm",
   "title": "Colors of the Brain–Kavli Institute for Brain and Mind Scholars",
   "sponsor": "Kavli Institute for Brain and Mind and Colors of the Brain",
@@ -8530,6 +8866,32 @@
   "last_verified": "2026-12-08",
   "notes": "The next application date is unconfirmed.",
   "source_url": "https://cogsci.ucsd.edu/_files/2026%20COB-KIBM%20Summer%20Program%20Flyer.pdf"
+ },
+ {
+  "id": "scan-x-sdf-common",
+  "title": "Common Scholarship Application",
+  "sponsor": "San Diego Foundation",
+  "sponsor_type": "external-local",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate",
+   "masters",
+   "phd"
+  ],
+  "eligibility": "San Diego County students, including current undergraduates and graduate students. Eligibility varies by award.",
+  "description": "One application provides access to over 150 scholarships. The sponsor reports awards from $1,000 to more than $5,000.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "annual",
+  "pay_type": null,
+  "status": "closed-recurring",
+  "source_url": "https://www.sdfoundation.org/students/common-scholarship-application/",
+  "apply_url": "https://www.sdfoundation.org/students/common-scholarship-application/",
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "Shared application for multiple awards. The 2026–27 round closed March 4, 2026. Use the sponsor page to check for the next round. A $1,000 minimum could not be confirmed on the sponsor page (it blocks automated checks), so it was removed on 2026-12-08.",
+  "amount_text": "Award amounts vary by scholarship"
  },
  {
   "id": "ug-crankstart-transfer",
@@ -8819,6 +9181,27 @@
   "notes": "The school has posted no reopening date. No upcoming dated deadline was verified."
  },
  {
+  "id": "scan-c-deepmind-ms",
+  "title": "DeepMind Master’s Fellowship",
+  "sponsor": "Department of Computer Science and Engineering",
+  "category": "fellowship",
+  "audience": [
+   "masters"
+  ],
+  "source_url": "https://cse.ucsd.edu/graduate/deepmind-fellowships",
+  "description": "The published fellowship covers tuition and fees for five quarters, stipend and housing support, a conference travel grant, and mentorship.",
+  "eligibility": "Admitted computer science master’s students specializing in machine learning who have demonstrated contributions to diversity and inclusion.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "The last posted call is for fall 2025. It lists a $2,250 travel grant, but no total dollar value or next deadline.",
+  "last_verified": "2026-12-08",
+  "pay_type": "tuition-and-stipend",
+  "status": "unknown",
+  "sponsor_type": "department"
+ },
+ {
   "id": "ug-del-corazon",
   "title": "Del Corazon Foundation Endowed Scholarship",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -8931,6 +9314,29 @@
   "contact": null,
   "status": "unknown",
   "notes": "The public source does not specify the award amount. No upcoming dated deadline was verified."
+ },
+ {
+  "id": "scan-c-india-doctoral-travel",
+  "title": "Doctoral Student Travel Grants Program",
+  "sponsor": "21st Century India Center",
+  "category": "travel-funding",
+  "audience": [
+   "phd"
+  ],
+  "source_url": "https://india.ucsd.edu/opportunities/student-grants.html",
+  "description": "Supports exploratory research in India that could lead to future collaboration, studies, or data collection.",
+  "eligibility": "Current UC San Diego doctoral students working in economics, political science, or science and technology policy.",
+  "amount_min": null,
+  "amount_max": 5000,
+  "amount_text": "Up to $5,000 per proposal",
+  "deadline": null,
+  "notes": "No fixed deadline is published.",
+  "last_verified": "2026-12-08",
+  "cycle": "rolling",
+  "status": "open",
+  "deadline_text": "Rolling",
+  "application_method": "Email a proposal using the instructions on the center’s website",
+  "sponsor_type": "research-center"
  },
  {
   "id": "grad-external-liebmann",
@@ -9078,6 +9484,29 @@
   "notes": "No upcoming dated deadline was verified."
  },
  {
+  "id": "scan-x-uceap-nieman",
+  "title": "Dr. Nancy Dale Nieman Scholarship",
+  "sponsor": "University of California Education Abroad Program",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "UC transfers from California community colleges with four semesters of college-level Spanish who plan an eligible program in a Spanish-speaking country.",
+  "description": "Provides two $2,500 scholarships yearly for study, research, an internship or a project in a Spanish-speaking country.",
+  "amount_min": 2500,
+  "amount_max": 2500,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://uceap.universityofcalifornia.edu/apply/scholarships",
+  "apply_url": "https://uc-eap-ucop.academicworks.com/",
+  "contact": "scholarships@uceap.universityofcalifornia.edu",
+  "last_verified": "2026-12-08",
+  "notes": "Check the scholarship portal for the deadline for your program term."
+ },
+ {
   "id": "grad-china-lin",
   "title": "Dr. Shao-Chi Lin and Lily Y. Lin Endowed Fellowship in China Studies",
   "sponsor": "21st Century China Center",
@@ -9132,6 +9561,29 @@
   "contact": "Office of Student Affairs",
   "status": "unknown",
   "notes": "No upcoming dated deadline was verified."
+ },
+ {
+  "id": "scan-x-uceap-duttenhaver",
+  "title": "Duttenhaver Scholarship",
+  "sponsor": "University of California Education Abroad Program",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "UC students selected to study in the same country through the Education Abroad Program for a full academic year.",
+  "description": "Helps cover costs of yearlong study abroad.",
+  "amount_min": 5000,
+  "amount_max": 5000,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://uceap.universityofcalifornia.edu/apply/scholarships",
+  "apply_url": "https://uc-eap-ucop.academicworks.com/",
+  "contact": "scholarships@uceap.universityofcalifornia.edu",
+  "last_verified": "2026-12-08",
+  "notes": "Check the scholarship portal for the deadline for your program term."
  },
  {
   "id": "ug-e-coke-hill",
@@ -9336,6 +9788,31 @@
   "notes": "No upcoming dated deadline was verified."
  },
  {
+  "id": "scan-c-ece-grad-travel",
+  "title": "Electrical and Computer Engineering Graduate Student Travel Fund",
+  "sponsor": "Department of Electrical and Computer Engineering",
+  "category": "travel-funding",
+  "audience": [
+   "masters",
+   "phd"
+  ],
+  "source_url": "https://www.ece.ucsd.edu/graduate/ece-ucsd-student-resources",
+  "description": "Provides a one-time reimbursement toward travel and registration for eligible engineering conferences or competitions.",
+  "eligibility": "Current department graduate student presenting work done with a UC San Diego faculty member or competing in an engineering competition. Doctoral students must have no current principal investigator funding.",
+  "amount_min": null,
+  "amount_max": 400,
+  "amount_text": "Up to $400 once during the degree",
+  "deadline": null,
+  "notes": "No fixed deadline is published.",
+  "last_verified": "2026-12-08",
+  "cycle": "rolling",
+  "deadline_text": "Request funding before travel",
+  "pay_type": "reimbursement",
+  "application_method": "Email the contact listed on the department’s resource page",
+  "contact": "Electrical and Computer Engineering Student Affairs Office",
+  "sponsor_type": "department"
+ },
+ {
   "id": "ug-ece-srip",
   "title": "Electrical and Computer Engineering Spring/Summer Research Internship Program",
   "sponsor": "Department of Electrical and Computer Engineering",
@@ -9510,6 +9987,29 @@
   "source_url": "https://ucsd-research.academicworks.com/opportunities/1921"
  },
  {
+  "id": "scan-c-extended-studies-grant",
+  "title": "Extended Studies Student Grant Program",
+  "sponsor": "UC San Diego Division of Extended Studies",
+  "category": "grant",
+  "audience": [
+   "undergraduate"
+  ],
+  "source_url": "https://extendedstudies.ucsd.edu/student-services/scholarships-grants",
+  "description": "Applies grant funds toward an eligible Extended Studies course, test preparation course, or both, subject to availability.",
+  "eligibility": "Full-time UC San Diego undergraduates or eligible recent graduates under the published terms.",
+  "amount_min": null,
+  "amount_max": 550,
+  "amount_text": "Up to $550 per eligible course",
+  "deadline": null,
+  "notes": "The window for winter 2027 has passed. Subsequent dates are unpublished on the program page.",
+  "last_verified": "2026-12-08",
+  "cycle": "quarterly",
+  "status": "closed-recurring",
+  "application_method": "Online application during the grant window",
+  "contact": "studentgrant@ucsd.edu",
+  "sponsor_type": "school-or-division"
+ },
+ {
   "id": "ug-thomas-bond-revelle",
   "title": "F. Thomas Bond Revelle College Scholarship",
   "sponsor": "Revelle College",
@@ -9569,6 +10069,29 @@
   "notes": "The public source does not specify the award amount. No upcoming dated deadline was verified."
  },
  {
+  "id": "scan-x-ucdc-financial-services",
+  "title": "Fiat Lux Fellowship",
+  "sponsor": "University of California Washington Center",
+  "sponsor_type": "uc-system",
+  "category": "fellowship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "Current UC undergraduates who applied to or were accepted into the Washington Center winter or spring program, with financial need and a strong interest in financial services.",
+  "description": "Helps students study and intern in Washington, DC while exploring financial services careers.",
+  "amount_min": null,
+  "amount_max": 2000,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://www.ucdc.edu/scholarships",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "Submit the scholarship application and short statement to the campus contact. No upcoming deadline is listed."
+ },
+ {
   "id": "grad-gepa-fletcher-jones",
   "title": "Fletcher Jones Dissertation Year Fellowship",
   "sponsor": "Division of Graduate Education and Postdoctoral Affairs",
@@ -9595,6 +10118,52 @@
   "contact": "gepafellowshipnoms@ucsd.edu",
   "status": "unknown",
   "notes": "No upcoming dated deadline was verified."
+ },
+ {
+  "id": "scan-x-uceap-founders-business",
+  "title": "Founder’s Prize in Business and Entrepreneurship",
+  "sponsor": "University of California Education Abroad Program",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "UC students selected for the Business and Entrepreneurship study abroad program in London.",
+  "description": "Annual award for a participant interested in using entrepreneurship to address global problems.",
+  "amount_min": 5000,
+  "amount_max": 5000,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://uceap.universityofcalifornia.edu/apply/scholarships",
+  "apply_url": "https://uc-eap-ucop.academicworks.com/",
+  "contact": "scholarships@uceap.universityofcalifornia.edu",
+  "last_verified": "2026-12-08",
+  "notes": "Check the scholarship portal for the deadline for your program term."
+ },
+ {
+  "id": "scan-x-uceap-founders-community",
+  "title": "Founder’s Prize in Community Engagement and Leadership",
+  "sponsor": "University of California Education Abroad Program",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "UC students selected for the Social Justice and Activism study abroad program in Paris.",
+  "description": "Annual award for a participant with interests in community engagement and leadership.",
+  "amount_min": 5000,
+  "amount_max": 5000,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://uceap.universityofcalifornia.edu/apply/scholarships",
+  "apply_url": "https://uc-eap-ucop.academicworks.com/",
+  "contact": "scholarships@uceap.universityofcalifornia.edu",
+  "last_verified": "2026-12-08",
+  "notes": "Check the scholarship portal for the deadline for your program term."
  },
  {
   "id": "ug-urs-frances-hellman",
@@ -9946,6 +10515,30 @@
   "source_url": "https://fas.ucsd.edu/types/scholarships/continuing-undergraduate-students.html"
  },
  {
+  "id": "scan-c-gemini-diversity",
+  "title": "GEMINI Diversity Fellowship",
+  "sponsor": "Institute of Engineering in Medicine",
+  "category": "fellowship",
+  "audience": [
+   "masters",
+   "phd"
+  ],
+  "source_url": "https://iem.ucsd.edu/diversity-inclusion/gemini-fellowship.html",
+  "description": "Supplements existing stipend support for interdisciplinary work linking engineering, technology, and biomedical science.",
+  "eligibility": "Currently enrolled UC San Diego graduate students conducting relevant interdisciplinary research. Two faculty or research scientist mentor letters are required.",
+  "amount_min": null,
+  "amount_max": 15000,
+  "amount_text": "Up to $15,000 in supplemental support",
+  "deadline": null,
+  "notes": "The page lists an August 14, 2026 deadline for the 2026–27 cycle. The next deadline is unpublished.",
+  "last_verified": "2026-12-08",
+  "pay_type": "stipend",
+  "cycle": "annual",
+  "nomination_required": true,
+  "status": "closed-recurring",
+  "sponsor_type": "research-center"
+ },
+ {
   "id": "grad-gps-merit",
   "title": "GPS Institutional Merit Awards",
   "sponsor": "School of Global Policy and Strategy",
@@ -10120,6 +10713,29 @@
   "contact": "contactgpsa-g@ucsd.edu",
   "status": "unknown",
   "notes": "Listed allocations cover a fund pool. Per-request caps and award amounts vary or are not given on the funding-request page. The public source does not specify the award amount. No upcoming dated deadline was verified."
+ },
+ {
+  "id": "scan-c-gareth-thomas",
+  "title": "Gareth Thomas Materials Excellence Award",
+  "sponsor": "Materials Science and Engineering Program",
+  "category": "award",
+  "audience": [
+   "phd"
+  ],
+  "source_url": "https://matsci.ucsd.edu/student-awards/gareth-thomas-materials-excellence-award",
+  "description": "Recognizes materials research excellence with a check and a bust. A separate award is made at UC Berkeley.",
+  "eligibility": "Current UC San Diego doctoral student or recent graduate nominated by a UC San Diego faculty member or researcher.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "The source confirms a cash award but gives no amount. The posted November 1, 2026 deadline passed.",
+  "last_verified": "2026-12-08",
+  "nomination_required": true,
+  "status": "closed-recurring",
+  "cycle": "annual",
+  "contact": "GarethThomasAward@ucsd.edu",
+  "sponsor_type": "department"
  },
  {
   "id": "ug-gary-reynolds",
@@ -10324,6 +10940,31 @@
   "notes": "The public source does not specify the award amount. No upcoming dated deadline was verified. The sponsor explicitly permits final-year undergraduates to apply. Consult UC San Diego about campus nomination timing: https://www.daad.org/en/find-funding/country-specific-information-for-us-applicants/."
  },
  {
+  "id": "scan-x-glocal",
+  "title": "GloCal Health Fellowship",
+  "sponsor": "University of California Global Health Institute",
+  "sponsor_type": "uc-system",
+  "category": "fellowship",
+  "audience": [
+   "phd",
+   "professional"
+  ],
+  "eligibility": "UC doctoral students who will advance to candidacy before the fellowship starts, or UC professional students who will complete basic science coursework and a year of clinical training. Additional mentor and site rules apply. UC student applicants must be U.S. citizens or permanent residents.",
+  "description": "Provides 12 months of stipend support and $15,000 in research funding for mentored global health research.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "annual",
+  "pay_type": "stipend",
+  "status": "closed-recurring",
+  "source_url": "https://ucghi.universityofcalifornia.edu/fellowships/glocal-health-fellowship/application-process/",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The 2027–28 application closed September 15, 2026. Stipend amount depends on trainee category.",
+  "citizenship_restricted": true
+ },
+ {
   "id": "grad-external-google",
   "title": "Google Ph.D. Fellowship Program",
   "sponsor": "Division of Graduate Education and Postdoctoral Affairs",
@@ -10378,6 +11019,52 @@
   "contact": "gepafellowshipnoms@ucsd.edu",
   "status": "unknown",
   "notes": "No upcoming dated deadline was verified."
+ },
+ {
+  "id": "scan-c-linguistics-travel",
+  "title": "Graduate Research and Travel Grants",
+  "sponsor": "Department of Linguistics",
+  "category": "travel-funding",
+  "audience": [
+   "phd"
+  ],
+  "source_url": "https://linguistics.ucsd.edu/grad/grad-grants.html",
+  "description": "Reimburses travel for conference talks and posters. The annual cap is shared with eligible research expenses.",
+  "eligibility": "Enrolled Linguistics graduate students with eligible research costs or an accepted talk or poster.",
+  "amount_min": null,
+  "amount_max": 1800,
+  "amount_text": "Up to $1,800 per year across travel and research, with per-trip caps of $500, $800, or $1,200 depending on destination",
+  "deadline": null,
+  "notes": "No fixed deadline is published.",
+  "last_verified": "2026-12-08",
+  "cycle": "rolling",
+  "pay_type": "reimbursement",
+  "deadline_text": "Before travel, following acceptance of the abstract",
+  "application_method": "Online form with advisor memo and supporting documents",
+  "sponsor_type": "department"
+ },
+ {
+  "id": "scan-c-music-grad-travel",
+  "title": "Graduate Student Travel and Research Grant",
+  "sponsor": "Department of Music",
+  "category": "travel-funding",
+  "audience": [
+   "masters",
+   "phd"
+  ],
+  "source_url": "https://music-cms.ucsd.edu/intranet/policies/grad-travel-and-research.html",
+  "description": "Supports graduate professional development through travel, lodging, conference fees, and eligible research expenses.",
+  "eligibility": "Full-time Music graduate students in good standing who are registered during the grant period and within support time limits.",
+  "amount_min": null,
+  "amount_max": 2000,
+  "amount_text": "Up to $1,000 for domestic travel or $2,000 for international travel, with a $2,000 annual and $4,500 program cap",
+  "deadline": null,
+  "notes": "No fixed deadline is published.",
+  "last_verified": "2026-12-08",
+  "cycle": "rolling",
+  "deadline_text": "Apply more than two weeks before travel",
+  "application_method": "Music intranet Graduate Travel Grant form",
+  "sponsor_type": "department"
  },
  {
   "id": "role-gpsa-webmaster-director-of-engagement",
@@ -11394,6 +12081,29 @@
   "source_url": "https://fas.ucsd.edu/types/scholarships/continuing-undergraduate-students.html"
  },
  {
+  "id": "scan-x-uceap-guardian",
+  "title": "Guardian Scholarship",
+  "sponsor": "University of California Education Abroad Program",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "UC students selected for an Education Abroad Program who are current or former foster youth.",
+  "description": "Helps cover study abroad costs for students with foster care experience.",
+  "amount_min": null,
+  "amount_max": 2500,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://uceap.universityofcalifornia.edu/apply/scholarships",
+  "apply_url": "https://uc-eap-ucop.academicworks.com/",
+  "contact": "scholarships@uceap.universityofcalifornia.edu",
+  "last_verified": "2026-12-08",
+  "notes": "Check the scholarship portal for the deadline for your program term."
+ },
+ {
   "id": "grad-gepa-guru-gobind-singh",
   "title": "Guru Gobind Singh Fellowship",
   "sponsor": "Division of Graduate Education and Postdoctoral Affairs",
@@ -11772,6 +12482,29 @@
   "source_url": "https://helleniccenter.ucsd.edu/scholarships/index.html"
  },
  {
+  "id": "scan-x-helm-family",
+  "title": "Helm Family Scholarship",
+  "sponsor": "San Diego Foundation",
+  "sponsor_type": "external-local",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "Entering juniors or seniors at UC San Diego or San Diego State University in mathematics or a scientific field, with at least a 3.0 GPA and demonstrated financial need.",
+  "description": "Supports upper-division science and mathematics students. Employment, extracurricular activities and community service are considered.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "annual",
+  "pay_type": null,
+  "status": "closed-recurring",
+  "source_url": "https://www.sdfoundation.org/wp-content/uploads/2026/01/SDF-Scholarships-Criteria-2026-2027.pdf#page=39",
+  "apply_url": "https://www.sdfoundation.org/students/common-scholarship-application/",
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The 2026–27 round closed March 4, 2026. The next deadline and award amount were not verified."
+ },
+ {
   "id": "ug-hispanic-scholarship-council",
   "title": "Hispanic Scholarship Council Scholarship",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -12026,6 +12759,29 @@
   "contact": "iiprogram@ucsd.edu",
   "status": "closed-recurring",
   "notes": "Last posted application cutoff: March 30, 2026 for the 2026–27 award cycle. No upcoming dated deadline was verified."
+ },
+ {
+  "id": "scan-c-international-research-intern",
+  "title": "International Research Internship Program",
+  "sponsor": "International Institute",
+  "category": "research-program",
+  "audience": [
+   "masters",
+   "phd"
+  ],
+  "source_url": "https://internationalinstitute.ucsd.edu/awards-fellowships/intl-research-intern/index.html",
+  "description": "Funds graduate-student participation in a summer research project that also mentors a local community college intern.",
+  "eligibility": "UC San Diego graduate students proposing a summer project with a faculty mentor and community college student.",
+  "amount_min": 2500,
+  "amount_max": 2500,
+  "amount_text": "$2,500 summer stipend for the graduate student",
+  "deadline": null,
+  "notes": "The page lists a March 31, 2025 deadline for the last posted call. A new cycle has not been announced.",
+  "last_verified": "2026-12-08",
+  "pay_type": "stipend",
+  "status": "unknown",
+  "contact": "iiprogram@ucsd.edu",
+  "sponsor_type": "research-center"
  },
  {
   "id": "ug-italo-scanga",
@@ -12720,6 +13476,29 @@
   "notes": "The next department nomination deadlines have not been published."
  },
  {
+  "id": "scan-c-kavli-innovative",
+  "title": "Kavli Institute for Brain and Mind Innovative Research Grant",
+  "sponsor": "Kavli Institute for Brain and Mind",
+  "category": "grant",
+  "audience": [
+   "masters",
+   "phd"
+  ],
+  "source_url": "https://kibm.ucsd.edu/innovative-research-grants/",
+  "description": "Supports new interdisciplinary projects that connect different levels of brain and mind research. This is funding for a project budget.",
+  "eligibility": "Graduate student principal investigators with a UC San Diego or Salk appointment and a proposal involving at least two labs.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "The 2026–27 call closed March 10, 2026 and capped requested project budgets at $50,000. The next deadline and cap are unpublished.",
+  "last_verified": "2026-12-08",
+  "status": "closed-recurring",
+  "application_method": "Submit a proposal through InfoReady",
+  "contact": "kibm@ucsd.edu",
+  "sponsor_type": "research-center"
+ },
+ {
   "id": "grad-biosci-kavli-helinski",
   "title": "Kavli–Helinski Endowed Graduate Award",
   "sponsor": "School of Biological Sciences",
@@ -13007,6 +13786,29 @@
   "notes": "The next award-specific application date is unconfirmed."
  },
  {
+  "id": "scan-x-ljidea",
+  "title": "LJIdea Summer Internship Program",
+  "sponsor": "La Jolla Institute for Immunology",
+  "sponsor_type": "external-local",
+  "category": "research-program",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "San Diego County undergraduates, including UC San Diego students. The sponsor also serves local high school students.",
+  "description": "Six to eight weeks of mentored biomedical laboratory research with hourly pay and a daily meal stipend.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": "hourly",
+  "status": "unknown",
+  "source_url": "https://www.lji.org/careers/internships/",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The sponsor describes open applications and partner recruitment. A current public deadline and pay rate were not verified."
+ },
+ {
   "id": "ug-laverne-noyes-foundation-scholarship",
   "title": "LaVerne Noyes Foundation Scholarship",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -13034,6 +13836,51 @@
   "status": "unknown",
   "last_verified": "2026-12-08",
   "notes": "The next award-specific application date is unconfirmed."
+ },
+ {
+  "id": "scan-c-las-travel-field",
+  "title": "Latin American Studies Research Grant",
+  "sponsor": "Latin American Studies Program",
+  "category": "travel-funding",
+  "audience": [
+   "masters"
+  ],
+  "source_url": "https://las.ucsd.edu/graduate/graduate-resources/las-research-grant/index.html",
+  "description": "Reimburses eligible field research travel and professional conference costs.",
+  "eligibility": "Graduate students in Latin American Studies. The dedicated grant page gives terms for the incoming 2024–25 cohort.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "The dedicated grant page lists a $2,500 maximum for the 2024–25 cohort. The program’s general financial-support page lists a $2,000 maximum. Confirm the applicable amount and deadline with the program.",
+  "last_verified": "2026-12-08",
+  "pay_type": "reimbursement",
+  "status": "unknown",
+  "sponsor_type": "department"
+ },
+ {
+  "id": "scan-x-aia-shinn",
+  "title": "Laura V. Shinn Diversity in Architecture Scholarship",
+  "sponsor": "American Institute of Architects San Diego",
+  "sponsor_type": "external-local",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate",
+   "masters"
+  ],
+  "eligibility": "Students with a San Diego County connection, including students studying locally who intend to enroll in an accredited architecture degree program elsewhere. Check the sponsor’s architecture program and entry requirements.",
+  "description": "Supports eligible students pursuing accredited architecture degrees.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "rolling",
+  "pay_type": null,
+  "status": "open",
+  "source_url": "https://aiasandiego.org/scholarship-faqs",
+  "apply_url": null,
+  "contact": "scholarships@aiasandiego.org",
+  "last_verified": "2026-12-08",
+  "notes": "Applications are accepted on a rolling basis through July 2027. A specific July cutoff day is not listed."
  },
  {
   "id": "ug-urs-ledell",
@@ -13612,6 +14459,30 @@
   "notes": "No upcoming dated deadline was verified."
  },
  {
+  "id": "scan-c-mrsec-excellence",
+  "title": "Materials Research Science and Engineering Center Excellence Awards",
+  "sponsor": "UC San Diego Materials Research Science and Engineering Center",
+  "category": "award",
+  "audience": [
+   "undergraduate",
+   "masters",
+   "phd"
+  ],
+  "source_url": "https://mrsec.ucsd.edu/excellence-awards/",
+  "description": "Recognizes contributions in mentorship, public engagement, or interdisciplinary collaboration in materials research or education.",
+  "eligibility": "Current funded or affiliated center trainees. The collaboration category recognizes teams.",
+  "amount_min": 300,
+  "amount_max": 300,
+  "amount_text": "$300 gift card and a certificate",
+  "deadline": null,
+  "notes": "The center says nominations resume in spring or summer 2027. The nomination deadline is unpublished.",
+  "last_verified": "2026-12-08",
+  "nomination_required": true,
+  "cycle": "annual",
+  "status": "upcoming",
+  "sponsor_type": "research-center"
+ },
+ {
   "id": "grad-mathematics-conference-travel",
   "title": "Mathematics Conference Travel Funding",
   "sponsor": "Department of Mathematics",
@@ -13753,6 +14624,27 @@
   "contact": null,
   "status": "unknown",
   "notes": "The public source does not specify the award amount. No upcoming dated deadline was verified."
+ },
+ {
+  "id": "scan-c-mellon-community-stations",
+  "title": "Mellon Community Stations Fellowship",
+  "sponsor": "Center on Global Justice",
+  "category": "research-program",
+  "audience": [
+   "undergraduate"
+  ],
+  "source_url": "https://cgjustice.ucsd.edu/mellon-fellowship/index.html",
+  "description": "A paid academic-year research fellowship with field projects and community partners in the San Diego–Tijuana region.",
+  "eligibility": "UC San Diego undergraduates available for the full program and regular fieldwork.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": "$18.25 per hour, typically 8–15 hours weekly",
+  "deadline": null,
+  "notes": "The published cohort runs August 3, 2026 through May 28, 2027. The next application deadline is unpublished.",
+  "last_verified": "2026-12-08",
+  "pay_type": "hourly",
+  "status": "unknown",
+  "sponsor_type": "research-center"
  },
  {
   "id": "grad-gepa-merkin",
@@ -14072,6 +14964,50 @@
   "notes": "GEPA gives the stipend at the Oceanids program level. No upcoming dated deadline was verified. The sponsor’s 2019–20 newsletter confirms the same figure for this named fellowship: https://ccom.ucsd.edu/~oceanids/newsletters/2019-2020/2019_10_Oct-Nov_Newsletter.pdf#page=8."
  },
  {
+  "id": "scan-c-ortho-trainee-travel",
+  "title": "Orthopaedic Surgery Trainee Travel Award",
+  "sponsor": "Department of Orthopaedic Surgery",
+  "category": "travel-funding",
+  "audience": [
+   "undergraduate",
+   "masters",
+   "phd",
+   "professional"
+  ],
+  "source_url": "https://ortho.ucsd.edu/education/medical-student-opportunities/award-opportunities.html",
+  "description": "Covers approved travel expenses to present neuromusculoskeletal research at a designated national conference.",
+  "eligibility": "UC San Diego trainee supervised by Orthopaedic Surgery research faculty and primary author of an abstract accepted at one of the designated conferences.",
+  "amount_min": null,
+  "amount_max": 2000,
+  "amount_text": "Up to $2,000",
+  "deadline": null,
+  "notes": "The posted cycle is closed. Next deadline is unannounced.",
+  "last_verified": "2026-12-08",
+  "status": "closed-recurring",
+  "sponsor_type": "department"
+ },
+ {
+  "id": "scan-c-ortho-visiting",
+  "title": "Orthopaedic Surgery Visiting Elective Scholarship Program",
+  "sponsor": "Department of Orthopaedic Surgery",
+  "category": "scholarship",
+  "audience": [
+   "professional"
+  ],
+  "source_url": "https://ortho.ucsd.edu/education/medical-student-opportunities/award-opportunities.html",
+  "description": "Reimburses eligible costs after successful completion of a UC San Diego away rotation.",
+  "eligibility": "Full-time fourth-year students in good standing at an accredited U.S. medical school, with demonstrated leadership addressing patient advocacy or health disparities.",
+  "amount_min": null,
+  "amount_max": 2200,
+  "amount_text": "Up to $2,200",
+  "deadline": null,
+  "notes": "Applicants must separately apply for the rotation through Visiting Student Learning Opportunities. See the department page for the current application schedule.",
+  "last_verified": "2026-12-08",
+  "pay_type": "reimbursement",
+  "sponsor_type": "department",
+  "status": "closed-recurring"
+ },
+ {
   "id": "ug-osher-transfer",
   "title": "Osher Foundation Scholarships",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -14156,6 +15092,29 @@
   "contact": null,
   "status": "unknown",
   "notes": "The public source does not specify the award amount. No upcoming dated deadline was verified."
+ },
+ {
+  "id": "scan-c-pace",
+  "title": "PACE Fellowship Program",
+  "sponsor": "Undocumented Student Services and Academic Internship Program",
+  "category": "fellowship",
+  "audience": [
+   "undergraduate"
+  ],
+  "source_url": "https://uss.ucsd.edu/programs/pacefellowship.html",
+  "description": "Provides scholarship support for an academic-year, mentored experiential learning placement.",
+  "eligibility": "Current UC San Diego undergraduate with an AB 540 exemption, financial need, and ineligibility for federal aid. A 2.5 UC grade point average applies except for incoming transfers.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "Award amount and exact next deadline are unpublished. The page says the next application opens in spring 2027.",
+  "last_verified": "2026-12-08",
+  "status": "upcoming",
+  "cycle": "annual",
+  "deadline_text": "Next application opens in spring 2027",
+  "contact": "undoc@ucsd.edu",
+  "sponsor_type": "student-affairs"
  },
  {
   "id": "grad-arts-humanities-path",
@@ -14273,6 +15232,29 @@
   "status": "unknown",
   "last_verified": "2026-12-08",
   "notes": "The next award-specific application date is unconfirmed."
+ },
+ {
+  "id": "scan-x-uceap-duttenhaver-extension",
+  "title": "Paul Duttenhaver Extension Scholars Program",
+  "sponsor": "University of California Education Abroad Program",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "Education Abroad Program students who file to extend a term abroad to a full academic year in the same country.",
+  "description": "Provides up to 16 extension scholarships of $2,500 each.",
+  "amount_min": 2500,
+  "amount_max": 2500,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://uceap.universityofcalifornia.edu/apply/scholarships",
+  "apply_url": "https://uc-eap-ucop.academicworks.com/",
+  "contact": "scholarships@uceap.universityofcalifornia.edu",
+  "last_verified": "2026-12-08",
+  "notes": "Check the scholarship portal for the deadline for your program term."
  },
  {
   "id": "role-cse-pace-lead-peer-mentor",
@@ -14923,6 +15905,28 @@
   "source_url": "https://psychology.ucsd.edu/undergraduate-program/research/undergrad_funding.html"
  },
  {
+  "id": "scan-c-rimse-grad",
+  "title": "RIMSE Summer Graduate Fellowships",
+  "sponsor": "UC San Diego Materials Research Science and Engineering Center",
+  "category": "fellowship",
+  "audience": [
+   "masters",
+   "phd"
+  ],
+  "source_url": "https://mrsec.ucsd.edu/rimse/",
+  "description": "Provides summer research assistantship stipends and help with campus housing before graduate study begins.",
+  "eligibility": "Incoming master’s or doctoral students in an affiliated department who intend to join a center-funded lab and have a faculty nomination.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "The program does not publish a stipend amount. Check the application table for the date that applies to your student category.",
+  "last_verified": "2026-12-08",
+  "nomination_required": true,
+  "pay_type": "stipend",
+  "sponsor_type": "research-center"
+ },
+ {
   "id": "ug-ramseyer",
   "title": "Ray and Betty Ramseyer Scholarship",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -14979,6 +15983,29 @@
   "last_verified": "2026-12-08",
   "notes": "The public office catalog lists this award. Availability and award-specific deadlines for the next cycle are unconfirmed.",
   "source_url": "https://fas.ucsd.edu/types/scholarships/continuing-undergraduate-students.html"
+ },
+ {
+  "id": "scan-x-aauw-reentry",
+  "title": "Re-Entry Women’s Scholarship",
+  "sponsor": "American Association of University Women Poway-Peñasquitos Branch",
+  "sponsor_type": "external-local",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "Nontraditional women students age 23 or older without a bachelor’s degree who live or attend school in San Diego County, take at least six units and have completed at least 20 college credits with a minimum 2.25 GPA. Prior recipients are ineligible.",
+  "description": "Sponsor application offers up to $2,000 for educational expenses.",
+  "amount_min": null,
+  "amount_max": 2000,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "closed-recurring",
+  "source_url": "https://sdmiramar.edu/sites/default/files/2026-03/2026%20Application.pdf#page=1",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The 2026 deadline was May 16. The sponsor-issued form is hosted by San Diego Miramar College. The next call was not verified."
  },
  {
   "id": "ug-regents",
@@ -15481,6 +16508,54 @@
   "source_url": "https://ugresearch.ucsd.edu/programs/all-urh-programs/start-neuro/index.html"
  },
  {
+  "id": "scan-x-sagehen",
+  "title": "Sagehen Creek Field Station Graduate Student Research Grant",
+  "sponsor": "University of California Natural Reserve System",
+  "sponsor_type": "uc-system",
+  "category": "grant",
+  "audience": [
+   "masters",
+   "phd"
+  ],
+  "eligibility": "Graduate students enrolled at a UC campus who will conduct research at Sagehen Creek Field Station or Chickering American River Reserve.",
+  "description": "Covers eligible field station fees, supplies and fuel. Graduate students mentoring undergraduates can receive an additional $500.",
+  "amount_min": null,
+  "amount_max": 1500,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://sagehen.ucnature.org/sagehen-award/",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The sponsor page details the 2025 call. The amount shown is the 2025 base award and the next call has yet to be verified.",
+  "amount_text": "Up to $1,500 each (two awards) in the 2025 field season"
+ },
+ {
+  "id": "scan-x-sd-kiwanis",
+  "title": "San Diego Kiwanis Foundation Scholarship",
+  "sponsor": "San Diego Foundation",
+  "sponsor_type": "external-local",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "The sponsor names UC San Diego among participating schools and lists full-time undergraduate standing, graduation from a San Diego County high school, at least a 2.0 GPA and financial need.",
+  "description": "Scholarship for eligible local undergraduates through the San Diego Foundation.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "annual",
+  "pay_type": null,
+  "status": "closed-recurring",
+  "source_url": "https://www.sdfoundation.org/wp-content/uploads/2026/01/SDF-Scholarships-Criteria-2026-2027.pdf#page=68",
+  "apply_url": "https://www.sdfoundation.org/students/common-scholarship-application/",
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The 2026–27 criteria combine four-year university and City College trade-program wording. Confirm with the foundation how the program requirement applies to UC San Diego students. The 2026–27 round closed March 4, 2026."
+ },
+ {
   "id": "grad-sanford-scholar",
   "title": "Sanford Scholar Award Program",
   "sponsor": "T. Denny Sanford Institute for Empathy and Compassion",
@@ -15593,6 +16668,29 @@
   "contact": null,
   "status": "unknown",
   "notes": "The public source does not specify the award amount. No upcoming dated deadline was verified."
+ },
+ {
+  "id": "scan-x-ucdc-science-policy",
+  "title": "Science Policy Internship Program",
+  "sponsor": "University of California Washington Center",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "Washington Center participants majoring in science, engineering or mathematics.",
+  "description": "Provides up to $1,500 for internships that connect science and engineering with federal policy and regulation.",
+  "amount_min": null,
+  "amount_max": 1500,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://www.ucdc.edu/scholarships",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The sponsor lists the award without a dated application window."
  },
  {
   "id": "grad-scripps-student-initiatives",
@@ -15799,6 +16897,29 @@
   "source_url": "https://fas.ucsd.edu/types/scholarships/entering-freshmen.html"
  },
  {
+  "id": "scan-x-uceap-shortes",
+  "title": "Shortes Scholarship",
+  "sponsor": "University of California Education Abroad Program",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "UC students selected to study abroad through the Education Abroad Program for a full academic year.",
+  "description": "Provides one $10,000 full-year award. The application asks for academic preparation, purpose and financial need statements.",
+  "amount_min": 10000,
+  "amount_max": 10000,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://uceap.universityofcalifornia.edu/apply/scholarships",
+  "apply_url": "https://uc-eap-ucop.academicworks.com/",
+  "contact": "scholarships@uceap.universityofcalifornia.edu",
+  "last_verified": "2026-12-08",
+  "notes": "Check the scholarship portal for the deadline for your program term."
+ },
+ {
   "id": "grad-engineering-siebel",
   "title": "Siebel Scholars Program in Bioengineering",
   "sponsor": "Jacobs School of Engineering and Institute of Engineering in Medicine",
@@ -15970,6 +17091,49 @@
   "notes": "The public page does not identify the individual endowed scholarships or their application schedules. No upcoming dated deadline was verified."
  },
  {
+  "id": "scan-c-sky-sea-land",
+  "title": "Sky, Sea, Land Award",
+  "sponsor": "Environmental Studies Program and John Muir College",
+  "category": "award",
+  "audience": [
+   "undergraduate"
+  ],
+  "source_url": "https://environmentalstudies.ucsd.edu/community/sky-sea-land-award",
+  "description": "Provides a digital gift card to help cover an outdoor experience connected to coursework.",
+  "eligibility": "UC San Diego students applying classroom learning to an outdoor activity.",
+  "amount_min": 75,
+  "amount_max": 75,
+  "amount_text": "$75 digital gift card",
+  "deadline": null,
+  "notes": "No fixed deadline is published.",
+  "last_verified": "2026-12-08",
+  "application_method": "Online application via the program page",
+  "sponsor_type": "college"
+ },
+ {
+  "id": "scan-x-uceap-social-media",
+  "title": "Social Media Scholarship",
+  "sponsor": "University of California Education Abroad Program",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "Education Abroad Program students in a quarter or semester program who can create short-form video content.",
+  "description": "Four annual scholarships support student video bloggers who submit ten short videos over their program.",
+  "amount_min": 1000,
+  "amount_max": 1000,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://uceap.universityofcalifornia.edu/apply/scholarships",
+  "apply_url": "https://uc-eap-ucop.academicworks.com/",
+  "contact": "scholarships@uceap.universityofcalifornia.edu",
+  "last_verified": "2026-12-08",
+  "notes": "Check the scholarship portal for the deadline for your program term."
+ },
+ {
   "id": "ug-urs-springboard-eureka",
   "title": "Springboard Eureka! Scholarship for Biological Sciences Majors",
   "sponsor": "Undergraduate Research Hub",
@@ -16055,6 +17219,29 @@
   "status": "unknown",
   "last_verified": "2026-12-08",
   "notes": "The next summer application and award terms are unconfirmed."
+ },
+ {
+  "id": "scan-x-asce-sd",
+  "title": "Student Engineering Scholarship",
+  "sponsor": "American Society of Civil Engineers San Diego Younger Member Forum",
+  "sponsor_type": "external-local",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "Engineering students at UC San Diego and San Diego State University.",
+  "description": "Annual scholarships offered by the forum with the San Diego Section and Transportation Group.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "annual",
+  "pay_type": null,
+  "status": "upcoming",
+  "source_url": "https://www.sandiego-ymf.org/student-scholarship.html",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The sponsor invites students to join its mailing list for the 2027 opening. The deadline and award amount have yet to be published."
  },
  {
   "id": "role-sfac-as-representative",
@@ -16340,6 +17527,29 @@
   "description": "Work under a director on sustainability or social justice projects in areas such as food justice, public health, communications, or finance."
  },
  {
+  "id": "scan-x-ucdc-suip",
+  "title": "Subsidizing Unpaid Interns Program",
+  "sponsor": "University of California Washington Center",
+  "sponsor_type": "uc-system",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "Washington Center students in fall, winter or spring with a qualifying internship that pays less than $1,000.",
+  "description": "Awards $1,000 for unpaid internships or makes up the difference for internships paying less. The home campus financial aid office disburses approved awards.",
+  "amount_min": null,
+  "amount_max": 1000,
+  "deadline": null,
+  "cycle": "quarterly",
+  "pay_type": null,
+  "status": "unknown",
+  "source_url": "https://www.ucdc.edu/suip",
+  "apply_url": null,
+  "contact": "SUIP@ucdc.edu",
+  "last_verified": "2026-12-08",
+  "notes": "Submit the offer form and work plan by Friday of the second week of the program term."
+ },
+ {
   "id": "ug-sudha-kosal-krishnan",
   "title": "Sudha and Kosal Krishnan PhD ’93 Scholarship",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -16425,6 +17635,28 @@
   "last_verified": "2026-12-08",
   "notes": "The umbrella program has no single application or stipend amount.",
   "source_url": "https://ugresearch.ucsd.edu/programs/urh-summer/index.html"
+ },
+ {
+  "id": "scan-c-ccgt-summer",
+  "title": "Summer Scholars Fellowship",
+  "sponsor": "Center on Global Transformation",
+  "category": "fellowship",
+  "audience": [
+   "masters",
+   "professional"
+  ],
+  "source_url": "https://ccgt.ucsd.edu/people/summer-fellowships.html",
+  "description": "Funds School of Global Policy and Strategy summer internships in economic analysis and policy research, with a focus on growth, equality, and market change in the Pacific region.",
+  "eligibility": "School of Global Policy and Strategy students pursuing a relevant summer internship.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "Awards offer partial to full support on a case-by-case basis. The page gives no fixed amounts or next deadline.",
+  "last_verified": "2026-12-08",
+  "cycle": "annual",
+  "status": "unknown",
+  "sponsor_type": "research-center"
  },
  {
   "id": "grad-cinematic-arts-fellowship",
@@ -17357,6 +18589,30 @@
   "source_url": "https://psychology.ucsd.edu/undergraduate-program/research/undergrad_funding.html"
  },
  {
+  "id": "scan-c-bioengineering-travel",
+  "title": "Undergraduate Bioengineering Travel Award",
+  "sponsor": "Shu Chien–Gene Lay Department of Bioengineering",
+  "category": "travel-funding",
+  "audience": [
+   "undergraduate"
+  ],
+  "source_url": "https://www.be.ucsd.edu/travel-award",
+  "description": "Reimburses eligible conference travel after the student submits a takeaway report and supporting documents.",
+  "eligibility": "Current Bioengineering undergraduate in good standing presenting research or attending a national conference as an officer of an eligible student organization.",
+  "amount_min": null,
+  "amount_max": 500,
+  "amount_text": "Up to $500 per fiscal year",
+  "deadline": null,
+  "notes": "No fixed deadline is published.",
+  "last_verified": "2026-12-08",
+  "cycle": "rolling",
+  "pay_type": "reimbursement",
+  "deadline_text": "At least one month before the conference registration date",
+  "application_method": "Online form",
+  "contact": "be-reimburse@ucsd.edu",
+  "sponsor_type": "department"
+ },
+ {
   "id": "ug-idea-symposium-poster-awards",
   "title": "Undergraduate Engineering Research Symposium Poster Awards",
   "sponsor": "Jacobs School of Engineering",
@@ -17502,6 +18758,52 @@
   "source_url": "https://ugresearch.ucsd.edu/programs/all-urh-programs/urs/scholarships.html"
  },
  {
+  "id": "scan-x-uc-leads-phd",
+  "title": "University of California Leadership Excellence through Advanced Degrees Fellowship",
+  "sponsor": "University of California Office of the President",
+  "sponsor_type": "uc-system",
+  "category": "fellowship",
+  "audience": [
+   "phd"
+  ],
+  "eligibility": "Undergraduate program alumni admitted to a UC science, technology, engineering or mathematics doctoral program within five years of completing the undergraduate program.",
+  "description": "Provides two cost-shared years of support at the admitting program’s rate, plus a $3,000 transition supplement and $5,000 for professional development.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": "tuition-and-stipend",
+  "status": "unknown",
+  "source_url": "https://ucleads.ucop.edu/about/fellowship.html",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "No separate student application. Funding depends on availability and campus participation."
+ },
+ {
+  "id": "scan-x-uc-leads-undergrad",
+  "title": "University of California Leadership Excellence through Advanced Degrees Undergraduate Program",
+  "sponsor": "University of California Office of the President",
+  "sponsor_type": "uc-system",
+  "category": "research-program",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "UC sophomores or rising juniors in science, technology, engineering or mathematics with doctoral potential and a record of overcoming or addressing educational barriers. Open to U.S. citizens, permanent residents and students eligible under California Assembly Bill 540.",
+  "description": "Two-year preparation program with paid summer research and academic-year mentoring. Summer stipends vary by home campus.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": "stipend",
+  "status": "unknown",
+  "source_url": "https://ucleads.ucop.edu/about/program.html",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "Apply through the home campus. Confirm the local application window and stipend."
+ },
+ {
   "id": "role-uc-student-regent",
   "title": "University of California Student Regent",
   "sponsor": "University of California Board of Regents",
@@ -17535,6 +18837,29 @@
   "description": "Serve as a nonvoting Regent-designate before a one-year voting term on the Board of Regents."
  },
  {
+  "id": "scan-x-uc-hbcu",
+  "title": "University of California–Historically Black Colleges and Universities Initiative Fellowship",
+  "sponsor": "University of California Office of the President",
+  "sponsor_type": "uc-system",
+  "category": "fellowship",
+  "audience": [
+   "phd"
+  ],
+  "eligibility": "Alumni of an eligible initiative summer internship who apply to a UC doctoral program within ten years of completing the internship and meet program requirements.",
+  "description": "Five-year cost-shared package includes tuition, fees and stipend or salary support. It adds $3,000 for transition expenses and $5,000 for professional development.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": "tuition-and-stipend",
+  "status": "unknown",
+  "source_url": "https://www.ucop.edu/uc-hbcu-initiative/_files/faculty-grants/uc-hbcu-rfp.pdf#page=4",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The source is the sponsor’s faculty call detailing student fellowship terms. Graduate-program admission deadlines apply."
+ },
+ {
   "id": "ug-ursula-hans-moede",
   "title": "Ursula and Hans Moede Hope Scholarship",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -17562,6 +18887,29 @@
   "last_verified": "2026-12-08",
   "notes": "The public office catalog lists this award. Availability and award-specific deadlines for the next cycle are unconfirmed.",
   "source_url": "https://fas.ucsd.edu/types/scholarships/continuing-undergraduate-students.html"
+ },
+ {
+  "id": "scan-x-voice",
+  "title": "Valuing Open and Inclusive Conversation and Engagement Initiative",
+  "sponsor": "University of California National Center for Free Speech and Civic Engagement",
+  "sponsor_type": "uc-system",
+  "category": "grant",
+  "audience": [
+   "all-students"
+  ],
+  "eligibility": "UC students, staff and faculty with research or programming proposals on expression, engagement or democratic learning.",
+  "description": "Funds UC community projects that examine free expression or support civic engagement.",
+  "amount_min": null,
+  "amount_max": 5000,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "closed-recurring",
+  "source_url": "https://freespeechcenter.universityofcalifornia.edu/programs-and-resources/voice-initiative/",
+  "apply_url": null,
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The sponsor has announced 2026–27 recipients. The next application window was not confirmed."
  },
  {
   "id": "ug-varga-bacinski-dillon",
@@ -17994,6 +19342,54 @@
   "notes": "The next recruitment deadline and current pay rate are unconfirmed."
  },
  {
+  "id": "scan-x-water-health",
+  "title": "Water and Health Summer Research Fellowship",
+  "sponsor": "University of California Global Health Institute",
+  "sponsor_type": "uc-system",
+  "category": "fellowship",
+  "audience": [
+   "undergraduate",
+   "masters",
+   "phd"
+  ],
+  "eligibility": "UC undergraduate and graduate students with at least a 3.0 GPA proposing research on water and health.",
+  "description": "Funds summer research on water and health. The program encourages mentors from two UC campuses.",
+  "amount_min": null,
+  "amount_max": 5000,
+  "deadline": null,
+  "cycle": "unknown",
+  "pay_type": null,
+  "status": "closed-recurring",
+  "source_url": "https://ucghi.universityofcalifornia.edu/our-work/planetary-health/uc-water-and-health-summer-research-opportunity/",
+  "apply_url": null,
+  "contact": "planetaryhealth@ucdavis.edu",
+  "last_verified": "2026-12-08",
+  "notes": "The 2026 deadline was March 31. Amount shown is the 2026 maximum. The next call has yet to be verified."
+ },
+ {
+  "id": "scan-x-weissbuch-family",
+  "title": "Weissbuch Family Scholarship",
+  "sponsor": "San Diego Foundation",
+  "sponsor_type": "external-local",
+  "category": "scholarship",
+  "audience": [
+   "undergraduate"
+  ],
+  "eligibility": "UC San Diego first-, second- or third-year students who graduated from a San Diego County high school, lived in the county at least four years, work part time, have at least a 2.5 GPA and demonstrate financial need.",
+  "description": "Supports students balancing coursework and part-time employment. An employer letter verifies employment.",
+  "amount_min": null,
+  "amount_max": null,
+  "deadline": null,
+  "cycle": "annual",
+  "pay_type": null,
+  "status": "closed-recurring",
+  "source_url": "https://www.sdfoundation.org/wp-content/uploads/2026/01/SDF-Scholarships-Criteria-2026-2027.pdf#page=101",
+  "apply_url": "https://www.sdfoundation.org/students/common-scholarship-application/",
+  "contact": null,
+  "last_verified": "2026-12-08",
+  "notes": "The 2026–27 round closed March 4, 2026. The next deadline and award amount were not verified."
+ },
+ {
   "id": "ug-william-denman",
   "title": "William Denman Scholarship",
   "sponsor": "Financial Aid and Scholarships Office",
@@ -18137,6 +19533,27 @@
   "last_verified": "2026-12-08",
   "notes": "The public office catalog lists this award. Availability and award-specific deadlines for the next cycle are unconfirmed.",
   "source_url": "https://fas.ucsd.edu/types/scholarships/continuing-undergraduate-students.html"
+ },
+ {
+  "id": "scan-c-wu-taiwan-dissertation",
+  "title": "Wu Family Doctoral Dissertation Fellowship",
+  "sponsor": "Center for Taiwan Studies",
+  "category": "fellowship",
+  "audience": [
+   "phd"
+  ],
+  "source_url": "https://taiwan.ucsd.edu/grants/awards.html",
+  "description": "Supports doctoral candidates completing an original dissertation on a Taiwan-related topic.",
+  "eligibility": "Doctoral candidates writing on Taiwan-related topics. The published award gives priority to applicants without full-time employment or other major grants.",
+  "amount_min": null,
+  "amount_max": null,
+  "amount_text": null,
+  "deadline": null,
+  "notes": "The center lists $30,000 per fellow for 2025–26. A future amount, application date, and deadline are unconfirmed.",
+  "last_verified": "2026-12-08",
+  "status": "unknown",
+  "contact": "taiwan@ucsd.edu",
+  "sponsor_type": "research-center"
  },
  {
   "id": "grad-yankelovich-research",
