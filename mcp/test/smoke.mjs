@@ -116,7 +116,7 @@ try {
   const facets = await call("search_opportunities", {
     sponsor_type: "department", status: "unknown", min_amount: 1000, sort: "amount",
   });
-  const eligibleIds = feed.filter((r) => r.sponsor_type === "department" && r.status === "unknown" && r.amount_min >= 1000)
+  const eligibleIds = feed.filter((r) => r.sponsor_type === "department" && r.status === "unknown" && (r.amount_max ?? r.amount_min) != null && (r.amount_max ?? r.amount_min) >= 1000)
     .map(({ id }) => id);
   assert.equal(facets.total_matches, eligibleIds.length);
   assert.equal(facets.opportunities.length, Math.min(eligibleIds.length, 10));

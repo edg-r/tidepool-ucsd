@@ -99,24 +99,60 @@ function normalized(value: string) {
   return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-export function queryTerms(query: string) {
-  return [...new Set(normalized(query).match(/[\p{L}\p{N}]+/gu) ?? [])];
+/* Words that say nothing about which listing is wanted: every Tidepool record is funding
+   for students, and level words belong in the audience filter. Dropping them lets plain
+   requests like "travel funding for master's students in international affairs" match. */
+const STOPWORDS = new Set((
+  "a an and any are as at be by can do for from have i in into is it me my of on or our " +
+  "the their there this to what which with who want looking find show list need help " +
+  "ucsd uc san diego student students funding fund funds money opportunity opportunities " +
+  "master masters ms ma phd doctoral doctorate grad graduate undergrad undergraduate " +
+  "program programs available apply s"
+).split(" "));
+
+/* Related words students use for the same idea, so a query term also matches its kin. */
+const RELATED: Record<string, string[]> = {
+  international: ["global", "foreign", "abroad", "overseas", "gps", "policy", "diplomacy", "world"],
+  affairs: ["policy", "relations", "global", "gps", "diplomacy"],
+  policy: ["public", "gps", "governance", "affairs"],
+  travel: ["conference", "trip", "fieldwork", "abroad"],
+  conference: ["travel", "presentation", "symposium"],
+  research: ["fieldwork", "dissertation", "thesis", "lab"],
+  abroad: ["international", "overseas", "exchange", "uceap", "global"],
+  dissertation: ["thesis", "research", "fellowship"],
+  stipend: ["stipended", "paid", "compensation"],
+  job: ["stipended", "role", "position", "paid"],
+  scholarship: ["award", "aid"],
+  grant: ["award", "funding"],
+  fellowship: ["fellow", "fellows"],
+};
+
+function stem(term: string) {
+  return term.length > 4 ? term.replace(/(ies)$/, "y").replace(/(?<!s)s$/, "") : term;
 }
 
+export function queryTerms(query: string) {
+  const words = normalized(query).replace(/['’]s\b/g, "").match(/[\p{L}\p{N}]+/gu) ?? [];
+  return [...new Set(words.filter((w) => !STOPWORDS.has(w)).map(stem))];
+}
+
+/* Score each meaningful term: title hits count most, then other fields, then related words.
+   A record must match at least one term; records matching every term rank highest. */
 export function relevance(record: Opportunity, terms: string[]) {
   if (!terms.length) return 0;
   const title = normalized(record.title);
   const searchable = normalized([
-    record.id, record.sponsor, record.category, record.eligibility,
-    record.description, ...(record.tags ?? []),
+    record.id, record.sponsor, record.category, record.sponsor_type ?? "", record.eligibility,
+    record.description, record.amount_text ?? "", ...(record.tags ?? []),
   ].join(" "));
-  let score = 0;
+  let score = 0, hits = 0;
   for (const term of terms) {
-    if (title.includes(term)) score += 3;
-    else if (searchable.includes(term)) score += 1;
-    else return -1;
+    if (title.includes(term)) { score += 4; hits++; }
+    else if (searchable.includes(term)) { score += 2; hits++; }
+    else if ((RELATED[term] ?? []).some((kin) => title.includes(kin) || searchable.includes(kin))) { score += 1; hits++; }
   }
-  return score;
+  if (!hits) return -1;
+  return score + (hits === terms.length ? 3 : 0);
 }
 
 function byTitle(a: Opportunity, b: Opportunity) {

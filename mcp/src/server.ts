@@ -45,7 +45,7 @@ const searchInput = {
     "Exclusive lower bound on an explicitly recorded deadline (YYYY-MM-DD). Undated listings are excluded.",
   ),
   min_amount: z.number().nonnegative().optional().describe(
-    "Minimum known award floor in US dollars. Listings without a numeric amount_min are excluded.",
+    "Minimum award in US dollars, compared with the largest known amount (amount_max, else amount_min). Listings without a numeric amount are excluded.",
   ),
   status: z.enum(statuses).optional().describe(
     "Recorded application status. Omit to include all statuses. Confirm current status on the official source.",
@@ -91,7 +91,7 @@ export function createServer(load: () => Promise<Opportunity[]>) {
           record.citizenship_restricted === !args.open_to_international) &&
         (args.deadline_before === undefined || (record.deadline != null && record.deadline < args.deadline_before)) &&
         (args.deadline_after === undefined || (record.deadline != null && record.deadline > args.deadline_after)) &&
-        (args.min_amount === undefined || (record.amount_min != null && record.amount_min >= args.min_amount))
+        (args.min_amount === undefined || ((record.amount_max ?? record.amount_min) != null && (record.amount_max ?? record.amount_min)! >= args.min_amount))
       ).map((record) => ({ record, score: relevance(record, terms) }))
         .filter(({ score }) => score >= 0);
 
