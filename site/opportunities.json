@@ -3057,16 +3057,19 @@
   "sponsor_type": "campus-wide",
   "category": "award",
   "audience": [
-   "undergraduate"
+   "undergraduate",
+   "masters",
+   "phd",
+   "professional"
   ],
-  "eligibility": "Eligible LaunchPad ventures competing at Demo Day.",
+  "eligibility": "LaunchPad ventures presenting at Demo Day. Open to all current UC San Diego undergraduate and graduate students in good academic standing with a startup, small business, or social innovation idea. The founder or team lead must be a current UC San Diego student.",
   "citizenship_restricted": null,
   "amount_min": 1000,
   "amount_max": 1000,
   "amount_text": "$1,000 Audience Choice Award for the fall 2026 Launchpad cohort.",
   "pay_type": "lump-sum",
   "deadline": null,
-  "deadline_text": "LaunchPad’s annual program culminates in Demo Day.",
+  "deadline_text": "Annual cohort. For the fall 2026 cohort, applications opened mid-September and were due October 6, 2026.",
   "cycle": "annual",
   "application_method": null,
   "nomination_required": null,
@@ -3076,8 +3079,44 @@
   "tags": [],
   "status": "closed-recurring",
   "last_verified": "2026-12-08",
-  "notes": "The next application date and event date are unconfirmed.",
+  "notes": "The next application date and event date are unconfirmed. Audience corrected 2026-12-08: the program page says it is open to undergraduate and graduate students.",
   "source_url": "https://thebasement.ucsd.edu/programs/basement-launchpad/index.html"
+ },
+ {
+  "id": "ug-basement-demo-day-investor-prizes",
+  "title": "Basement Demo Day Investor Pitch Prizes",
+  "sponsor": "The Basement",
+  "sponsor_type": "student-affairs",
+  "category": "award",
+  "audience": [
+   "undergraduate",
+   "masters",
+   "phd",
+   "professional"
+  ],
+  "eligibility": "LaunchPad ventures presenting at Demo Day. Open to all current UC San Diego undergraduate and graduate students in good academic standing with a startup, small business, or social innovation idea. The founder or team lead must be a current UC San Diego student.",
+  "citizenship_restricted": null,
+  "amount_min": null,
+  "amount_max": 50000,
+  "amount_text": "Cash and in-kind prizes totaling $50,000+ across the Demo Day pitch competition",
+  "pay_type": "varies",
+  "deadline": null,
+  "deadline_text": "Demo Day closes each LaunchPad cohort (fall 2026 cohort runs October 2026 to May 2027). Entry is through the LaunchPad application, due October 6 for the fall 2026 cohort.",
+  "cycle": "annual",
+  "application_method": "Apply to Basement LaunchPad; teams pitch to a live investor panel at Demo Day",
+  "nomination_required": false,
+  "description": "LaunchPad teams pitch their startups to a live panel of early-stage investors at Demo Day for a share of cash and in-kind prizes.",
+  "source_url": "https://thebasement.ucsd.edu/programs/basement-launchpad/index.html",
+  "apply_url": null,
+  "contact": "The Basement",
+  "tags": [
+   "entrepreneurship",
+   "startup",
+   "pitch competition"
+  ],
+  "status": "closed-recurring",
+  "last_verified": "2026-12-08",
+  "notes": "$50,000+ is the total prize pool, not a per-team award; amount_max records the posted total. Prizes may go to the venture rather than an individual."
  },
  {
   "id": "ug-basement-prototype",
@@ -3086,16 +3125,19 @@
   "sponsor_type": "campus-wide",
   "category": "grant",
   "audience": [
-   "undergraduate"
+   "undergraduate",
+   "masters",
+   "phd",
+   "professional"
   ],
-  "eligibility": "LaunchPad teams meeting program requirements. The Makerspace and The Basement must approve spending.",
+  "eligibility": "Open to all current UC San Diego undergraduate and graduate students in good academic standing with a startup, small business, or social innovation idea. The founder or team lead must be a current UC San Diego student.",
   "citizenship_restricted": null,
   "amount_min": null,
   "amount_max": null,
   "amount_text": null,
   "pay_type": null,
   "deadline": null,
-  "deadline_text": "The posted cohort runs October 2026 through May 2027.",
+  "deadline_text": "Annual cohort. For the fall 2026 cohort, applications opened mid-September and were due October 6, 2026.",
   "cycle": "annual",
   "application_method": "Apply to LaunchPad and complete cohort requirements",
   "nomination_required": null,
@@ -3103,9 +3145,9 @@
   "apply_url": null,
   "contact": null,
   "tags": [],
-  "status": "unknown",
+  "status": "closed-recurring",
   "last_verified": "2026-12-08",
-  "notes": "The per-project amount and the next cohort deadline are unconfirmed.",
+  "notes": "The per-project amount and the next cohort deadline are unconfirmed. Audience corrected 2026-12-08: the program page says it is open to undergraduate and graduate students.",
   "source_url": "https://thebasement.ucsd.edu/programs/basement-launchpad/index.html"
  },
  {
