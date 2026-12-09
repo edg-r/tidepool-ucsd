@@ -151,8 +151,9 @@ main:focus { outline: none; }
 .masthead__row { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 6px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; margin-right: auto; }
 .brand__mark { width: 34px; height: 34px; flex: none; }
-.brand__rim { fill: var(--pool-rim); }
-.brand__water { fill: var(--aqua); }
+.brand__star { fill: var(--c-star); stroke: var(--c-star); stroke-width: 2.4; stroke-linejoin: round; }
+.brand__dots { fill: var(--c-star-2); }
+.brand__eye { fill: var(--c-star-3); }
 .brand__name { font-family: var(--font-display); font-size: 1.5rem; line-height: 1; }
 .nav { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; flex-wrap: wrap; }
 .nav a {

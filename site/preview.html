@@ -156,8 +156,9 @@ main:focus { outline: none; }
 .masthead__row { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding-top: 14px; padding-bottom: 6px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; margin-right: auto; }
 .brand__mark { width: 34px; height: 34px; flex: none; }
-.brand__rim { fill: var(--pool-rim); }
-.brand__water { fill: var(--aqua); }
+.brand__star { fill: var(--c-star); stroke: var(--c-star); stroke-width: 2.4; stroke-linejoin: round; }
+.brand__dots { fill: var(--c-star-2); }
+.brand__eye { fill: var(--c-star-3); }
 .brand__name { font-family: var(--font-display); font-size: 1.5rem; line-height: 1; }
 .nav { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; flex-wrap: wrap; }
 .nav a {
@@ -273,6 +274,26 @@ main:focus { outline: none; }
 .hero h1 { font-size: clamp(2.125rem, 8.4vw, 2.6rem); max-width: 15ch; line-height: 1.04; letter-spacing: -0.015em; }
 .hero__lede { font-size: var(--step-1); color: var(--ink); max-width: 40ch; margin: 16px 0 0; line-height: 1.45; }
 .pool__hint { margin: 12px 0 0; font-size: var(--step--1); color: var(--hero-ink-2, var(--ink-2)); max-width: 46ch; }
+.pool__hint-short { display: none; }
+/* Phones: the whole pool, bottom rim included, fits the first screen. The words get tighter,
+   the hint shrinks to one line, the search loses its visible label, and the open water
+   between them stretches with the screen instead of forcing the hero taller. */
+@media (max-width: 759px) {
+  .hero__content { padding-top: calc(var(--water-top, 100px) + 22px); padding-bottom: calc(var(--rock-b, 60px) + 14px); gap: 150px; }
+  .hero h1 { font-size: clamp(1.875rem, 8vw, 2.375rem); line-height: 1.02; }
+  .hero__lede { font-size: var(--step-0); margin-top: 10px; line-height: 1.4; }
+  .pool__hint { margin-top: 8px; }
+  .pool__hint-long { display: none; }
+  .pool__hint-short { display: inline; }
+  .pool__search { padding: 8px; border-radius: 24px 30px 26px 32px / 28px 24px 30px 26px; }
+  .pool__search input { padding: 10px 14px; font-size: 1rem; }
+  .pool__search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 759px) and (max-height: 700px) {
+  .hero__content { padding-top: calc(var(--water-top, 100px) + 14px); gap: 130px; }
+  .hero h1 { font-size: clamp(1.75rem, 7.6vw, 2.25rem); }
+  .hero__lede { font-size: 1rem; }
+}
 @media (min-width: 760px) {
   .hero__content { justify-content: center; gap: 22px; padding-top: calc(var(--water-top, 100px) + 18px); padding-bottom: calc(var(--rock-b, 60px) + 18px); }
   .hero__text, .pool__search { width: min(100%, 60%, 35rem); }
@@ -871,9 +892,9 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, .toolbar__count:focus { outlin
     <div class="wrap masthead__row">
       <a class="brand" href="#/" aria-label="Tidepool home">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-          <path d="M4 16c0-7 6-12 13-12s11 5 11 11-5 13-13 13S4 22 4 16z" class="brand__rim"/>
-          <path d="M8 16c0-5 4-8 9-8s7 3 7 7-3 9-9 9-7-3-7-8z" class="brand__water"/>
-          <use href="#g-fellowship" x="10" y="9" width="13" height="13"/>
+          <path d="M12.7 11.5Q15.3 6.2 17.6 2.9Q20.0 7.0 19.3 11.5Q25.1 12.3 29.0 13.5Q25.7 17.0 21.3 17.7Q22.3 23.5 22.4 27.5Q18.0 25.6 16.0 21.6Q10.8 24.3 7.0 25.7Q7.5 20.9 10.7 17.7Q6.5 13.6 4.0 10.4Q8.7 9.4 12.7 11.5z" class="brand__star"/>
+          <g class="brand__dots"><circle cx="16.5" cy="8.4" r="1.2"/><circle cx="23.4" cy="14.2" r="1.2"/><circle cx="20" cy="22.4" r="1.2"/><circle cx="11.1" cy="21.8" r="1.2"/><circle cx="9" cy="13.2" r="1.2"/></g>
+          <circle cx="16" cy="16" r="2.4" class="brand__eye"/>
         </svg>
         <span class="brand__name">Tidepool</span>
       </a>
@@ -1748,10 +1769,12 @@ function buildPool(force) {
 
   /* ----- Creatures: real listings, placed in open water ----- */
   const picks = pickCritters(narrow ? 8 : 12);
-  const minD = narrow ? 100 : 128, spots = [];
+  // Short phones have a thinner band of open water, so creatures may sit a little closer together and to the words.
+  const short = narrow && H < 760;
+  const minD = narrow ? (short ? 84 : 100) : 128, spots = [];
   for (let t = 0; t < 5000 && spots.length < picks.length; t++) {
     const x = rand() * W, y = rand() * H;
-    if (!openWater(x, y, narrow ? 30 : 38, narrow ? 34 : 46)) continue;
+    if (!openWater(x, y, narrow ? (short ? 26 : 30) : 38, narrow ? (short ? 26 : 34) : 46)) continue;
     if (spots.some((p) => Math.hypot(p[0] - x, p[1] - y) < minD)) continue;
     spots.push([x, y]);
   }
@@ -1953,9 +1976,9 @@ function renderShell(view) {
       <div class="pool" aria-hidden="true"></div>
       <div class="hero__content">
         <div class="hero__text">
-          <h1 id="hero-h">UC San Diego money that isn’t on Handshake.</h1>
-          <p class="hero__lede">Fellowships, grants, scholarships, travel funds, paid research, and stipended student roles, each checked against its official page.</p>
-          <p class="pool__hint">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</p>
+          <h1 id="hero-h">Scholarships, fellowships, and other sea creatures.</h1>
+          <p class="hero__lede">Catch the funding before the tide comes in. Grants, travel funds, paid research, and stipended roles wash in all year, each checked against its official page.</p>
+          <p class="pool__hint"><span class="pool__hint-long">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</span><span class="pool__hint-short">Creatures are listings closing soon. Tap one.</span></p>
         </div>
         <div class="pool__search" role="search">
           <label for="f-q">Search listings</label>
@@ -2461,7 +2484,7 @@ function route() {
     if (target) { target.scrollIntoView({ block: 'start' }); target.querySelector('h2').setAttribute('tabindex', '-1'); target.querySelector('h2').focus({ preventScroll: true }); return setNav(nav); }
   } else if (parts[0] === 'submit') { nav = 'submit'; renderForm(null); }
   else if (parts[0] === 'about') { nav = 'about'; renderAbout(); }
-  else { document.title = `${CONFIG.SITE_NAME}: UC San Diego money beyond Handshake`; renderShell('list'); }
+  else { document.title = `${CONFIG.SITE_NAME}: student funding that is hard to find`; renderShell('list'); }
   setNav(nav);
   document.body.classList.toggle('on-pool', !!$('#hero'));
   const h = $('#page-h');
