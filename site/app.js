@@ -33,6 +33,7 @@ const SPONSOR_TYPE = {
   'campus-wide': 'Campus-wide office', 'graduate-division': 'Graduate Division', 'school-or-division': 'School or division',
   'department': 'Department', 'research-center': 'Research center', 'college': 'Undergraduate college',
   'student-government': 'Student government', 'student-affairs': 'Student affairs', 'external-via-ucsd': 'External, through a campus office',
+  'uc-system': 'University of California systemwide', 'external-local': 'Outside sponsor tied to UC San Diego',
 };
 const STATUS = { 'open': 'Open now', 'upcoming': 'Opening soon', 'closed-recurring': 'Closed, recurs', 'unknown': 'Status unknown' };
 const PAY_TYPE = {

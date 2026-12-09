@@ -2,32 +2,192 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "UCSD Opportunity",
   "type": "object",
-  "required": ["id", "title", "sponsor", "category", "audience", "source_url", "last_verified"],
+  "required": [
+    "id",
+    "title",
+    "sponsor",
+    "category",
+    "audience",
+    "source_url",
+    "last_verified"
+  ],
   "properties": {
-    "id": {"type": "string", "description": "kebab-case slug, unique, e.g. gd-dissertation-year-fellowship"},
-    "title": {"type": "string"},
-    "sponsor": {"type": "string", "description": "Offering unit, e.g. 'Graduate Division', 'School of Global Policy and Strategy', 'Associated Students'"},
-    "sponsor_type": {"enum": ["campus-wide", "graduate-division", "school-or-division", "department", "research-center", "college", "student-government", "student-affairs", "external-via-ucsd"]},
-    "category": {"enum": ["fellowship", "grant", "scholarship", "award", "travel-funding", "research-program", "stipended-role"]},
-    "audience": {"type": "array", "items": {"enum": ["undergraduate", "masters", "phd", "professional", "all-students"]}},
-    "eligibility": {"type": "string", "description": "Short plain-language eligibility summary (major, year, citizenship, GPA, need)"},
-    "citizenship_restricted": {"type": ["boolean", "null"], "description": "true if limited to US citizens/permanent residents"},
-    "amount_min": {"type": ["number", "null"], "description": "USD"},
-    "amount_max": {"type": ["number", "null"], "description": "USD"},
-    "amount_text": {"type": ["string", "null"], "description": "Amount as written by the source, e.g. '$2,000 per quarter plus fee remission'"},
-    "pay_type": {"enum": ["lump-sum", "stipend", "tuition-and-stipend", "reimbursement", "hourly", "varies", null]},
-    "deadline": {"type": ["string", "null"], "description": "ISO date of the next known deadline, or null"},
-    "deadline_text": {"type": ["string", "null"], "description": "Recurring pattern as written, e.g. 'Annually in early February'"},
-    "cycle": {"enum": ["annual", "quarterly", "rolling", "one-time", "unknown"]},
-    "application_method": {"type": ["string", "null"], "description": "e.g. 'Department nomination', 'Online application', 'Scholarship portal'"},
-    "nomination_required": {"type": ["boolean", "null"]},
-    "description": {"type": "string", "description": "1 to 3 sentence factual summary"},
-    "source_url": {"type": "string", "format": "uri", "description": "Official page used to verify this record"},
-    "apply_url": {"type": ["string", "null"], "format": "uri"},
-    "contact": {"type": ["string", "null"], "description": "Office name or public office email from the source page"},
-    "tags": {"type": "array", "items": {"type": "string"}},
-    "status": {"enum": ["open", "upcoming", "closed-recurring", "unknown"]},
-    "last_verified": {"type": "string", "description": "ISO date the source page was checked"},
-    "notes": {"type": ["string", "null"], "description": "Caveats, uncertainty, what could not be verified"}
+    "id": {
+      "type": "string",
+      "description": "kebab-case slug, unique, e.g. gd-dissertation-year-fellowship"
+    },
+    "title": {
+      "type": "string"
+    },
+    "sponsor": {
+      "type": "string",
+      "description": "Offering unit, e.g. 'Graduate Division', 'School of Global Policy and Strategy', 'Associated Students'"
+    },
+    "sponsor_type": {
+      "enum": [
+        "campus-wide",
+        "graduate-division",
+        "school-or-division",
+        "department",
+        "research-center",
+        "college",
+        "student-government",
+        "student-affairs",
+        "external-via-ucsd",
+        "uc-system",
+        "external-local"
+      ],
+      "description": "uc-system = UC Office of the President or systemwide program open to UCSD students; external-local = outside sponsor (San Diego region foundation, alumni group, partner institution) whose award names UCSD or is restricted to UCSD or San Diego students"
+    },
+    "category": {
+      "enum": [
+        "fellowship",
+        "grant",
+        "scholarship",
+        "award",
+        "travel-funding",
+        "research-program",
+        "stipended-role"
+      ]
+    },
+    "audience": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "undergraduate",
+          "masters",
+          "phd",
+          "professional",
+          "all-students"
+        ]
+      }
+    },
+    "eligibility": {
+      "type": "string",
+      "description": "Short plain-language eligibility summary (major, year, citizenship, GPA, need)"
+    },
+    "citizenship_restricted": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "true if limited to US citizens/permanent residents"
+    },
+    "amount_min": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "USD"
+    },
+    "amount_max": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "USD"
+    },
+    "amount_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Amount as written by the source, e.g. '$2,000 per quarter plus fee remission'"
+    },
+    "pay_type": {
+      "enum": [
+        "lump-sum",
+        "stipend",
+        "tuition-and-stipend",
+        "reimbursement",
+        "hourly",
+        "varies",
+        null
+      ]
+    },
+    "deadline": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ISO date of the next known deadline, or null"
+    },
+    "deadline_text": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Recurring pattern as written, e.g. 'Annually in early February'"
+    },
+    "cycle": {
+      "enum": [
+        "annual",
+        "quarterly",
+        "rolling",
+        "one-time",
+        "unknown"
+      ]
+    },
+    "application_method": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "e.g. 'Department nomination', 'Online application', 'Scholarship portal'"
+    },
+    "nomination_required": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "description": "1 to 3 sentence factual summary"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Official page used to verify this record"
+    },
+    "apply_url": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    },
+    "contact": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Office name or public office email from the source page"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "open",
+        "upcoming",
+        "closed-recurring",
+        "unknown"
+      ]
+    },
+    "last_verified": {
+      "type": "string",
+      "description": "ISO date the source page was checked"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Caveats, uncertainty, what could not be verified"
+    }
   }
 }
