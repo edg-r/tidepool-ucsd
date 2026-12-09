@@ -834,10 +834,12 @@ function buildPool(force) {
 
   /* ----- Creatures: real listings, placed in open water ----- */
   const picks = pickCritters(narrow ? 8 : 12);
-  const minD = narrow ? 100 : 128, spots = [];
+  // Short phones have a thinner band of open water, so creatures may sit a little closer together and to the words.
+  const short = narrow && H < 760;
+  const minD = narrow ? (short ? 84 : 100) : 128, spots = [];
   for (let t = 0; t < 5000 && spots.length < picks.length; t++) {
     const x = rand() * W, y = rand() * H;
-    if (!openWater(x, y, narrow ? 30 : 38, narrow ? 34 : 46)) continue;
+    if (!openWater(x, y, narrow ? (short ? 26 : 30) : 38, narrow ? (short ? 26 : 34) : 46)) continue;
     if (spots.some((p) => Math.hypot(p[0] - x, p[1] - y) < minD)) continue;
     spots.push([x, y]);
   }
@@ -1041,7 +1043,7 @@ function renderShell(view) {
         <div class="hero__text">
           <h1 id="hero-h">UC San Diego money that isn’t on Handshake.</h1>
           <p class="hero__lede">Fellowships, grants, scholarships, travel funds, paid research, and stipended student roles, each checked against its official page.</p>
-          <p class="pool__hint">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</p>
+          <p class="pool__hint"><span class="pool__hint-long">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</span><span class="pool__hint-short">Creatures are listings closing soon. Tap one.</span></p>
         </div>
         <div class="pool__search" role="search">
           <label for="f-q">Search listings</label>

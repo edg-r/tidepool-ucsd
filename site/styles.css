@@ -268,6 +268,26 @@ main:focus { outline: none; }
 .hero h1 { font-size: clamp(2.125rem, 8.4vw, 2.6rem); max-width: 15ch; line-height: 1.04; letter-spacing: -0.015em; }
 .hero__lede { font-size: var(--step-1); color: var(--ink); max-width: 40ch; margin: 16px 0 0; line-height: 1.45; }
 .pool__hint { margin: 12px 0 0; font-size: var(--step--1); color: var(--hero-ink-2, var(--ink-2)); max-width: 46ch; }
+.pool__hint-short { display: none; }
+/* Phones: the whole pool, bottom rim included, fits the first screen. The words get tighter,
+   the hint shrinks to one line, the search loses its visible label, and the open water
+   between them stretches with the screen instead of forcing the hero taller. */
+@media (max-width: 759px) {
+  .hero__content { padding-top: calc(var(--water-top, 100px) + 22px); padding-bottom: calc(var(--rock-b, 60px) + 14px); gap: 150px; }
+  .hero h1 { font-size: clamp(1.875rem, 8vw, 2.375rem); line-height: 1.02; }
+  .hero__lede { font-size: var(--step-0); margin-top: 10px; line-height: 1.4; }
+  .pool__hint { margin-top: 8px; }
+  .pool__hint-long { display: none; }
+  .pool__hint-short { display: inline; }
+  .pool__search { padding: 8px; border-radius: 24px 30px 26px 32px / 28px 24px 30px 26px; }
+  .pool__search input { padding: 10px 14px; font-size: 1rem; }
+  .pool__search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 759px) and (max-height: 700px) {
+  .hero__content { padding-top: calc(var(--water-top, 100px) + 14px); gap: 130px; }
+  .hero h1 { font-size: clamp(1.75rem, 7.6vw, 2.25rem); }
+  .hero__lede { font-size: 1rem; }
+}
 @media (min-width: 760px) {
   .hero__content { justify-content: center; gap: 22px; padding-top: calc(var(--water-top, 100px) + 18px); padding-bottom: calc(var(--rock-b, 60px) + 18px); }
   .hero__text, .pool__search { width: min(100%, 60%, 35rem); }
