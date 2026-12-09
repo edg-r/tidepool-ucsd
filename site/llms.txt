@@ -1,0 +1,25 @@
+# Tidepool
+
+> Tidepool is an independent directory of funding and stipended opportunities for UC San Diego students. It is not affiliated with UC San Diego.
+
+## Data
+
+- [Live opportunity records](https://edg-r.github.io/tidepool-ucsd/opportunities.json): A JSON array of fellowships, grants, scholarships, awards, travel funding, paid research programs, and stipended roles.
+- [Record schema](https://edg-r.github.io/tidepool-ucsd/schema.json): Field definitions and valid filter values.
+- [Connection guide](https://edg-r.github.io/tidepool-ucsd/agents.html): Setup for Claude, ChatGPT, and Cursor.
+
+## Filtering
+
+Filter the downloaded data by category, sponsor_type, status, and audience. Audience is an array. A specific student level also matches the all-students tag. Use title, sponsor, description, eligibility, and tags for keyword matching.
+
+For international students, citizenship_restricted=false indicates a listing explicitly marked open to international students. A value of true signals a US citizen or permanent resident requirement. A null or missing value means eligibility needs confirmation. Other eligibility rules still apply.
+
+For a date range, compare dated records using the deadline field (YYYY-MM-DD), and read deadline_text for timing details. Null deadlines may have rolling or recurring timing that needs confirmation. Use amount_min for a known minimum in US dollars. Read amount_text for award terms.
+
+## Model Context Protocol (MCP)
+
+The planned Streamable HTTP endpoint is https://tidepool-mcp.<account>.workers.dev/mcp (deployment placeholder). The server offers search_opportunities, get_opportunity, upcoming_deadlines, and list_filters, plus the find_funding_for_me prompt.
+
+## Verification
+
+Confirm eligibility, amount, deadline, and application details at each record's official source_url before applying. Use last_verified to see when Tidepool checked that source.

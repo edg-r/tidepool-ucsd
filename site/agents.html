@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connect Tidepool to an assistant</title>
+  <!-- On GitHub Pages this guide and the stylesheet are in the same directory. -->
+  <link rel="stylesheet" href="../styles.css" onerror="this.onerror = null; this.href = './styles.css'">
+</head>
+<body>
+  <main>
+    <p><a href="./">Tidepool</a></p>
+    <h1>Connect Tidepool to an assistant</h1>
+    <p>Search UC San Diego student funding from Claude, ChatGPT, or Cursor using Tidepool's read-only Model Context Protocol (MCP) server.</p>
+    <p>Server URL <code id="mcp-endpoint"></code></p>
+    <p id="deployment-status" hidden>The address is a placeholder until the server is deployed. You can browse the <a href="./opportunities.json">public data</a> now.</p>
+    <noscript><p>Enable JavaScript to display the server address and Cursor configuration.</p></noscript>
+
+    <h2>Claude</h2>
+    <p>Open Customize → Connectors, add a custom connector named Tidepool, paste the server URL, and choose No sign-in. Enable Tidepool in your chat. Team and Enterprise members may need an owner to add it first. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude setup help</a></p>
+
+    <h2>ChatGPT</h2>
+    <p>On ChatGPT web, open Plugins and choose Add custom MCP server. Enter Tidepool and the server URL, select no authentication, and create the plugin. Select Tidepool in a chat. Availability depends on your plan and workspace permissions. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">ChatGPT setup help</a></p>
+
+    <h2>Cursor</h2>
+    <p>Add this entry to your project's <code>.cursor/mcp.json</code> or your home folder's <code>~/.cursor/mcp.json</code>. <a href="https://cursor.com/guides/coding-agent-mcp">Cursor setup help</a></p>
+    <pre><code id="cursor-config"></code></pre>
+
+    <p>Try asking “What funding can I apply for as an international doctoral student before March?”</p>
+    <p>Confirm eligibility and deadlines on the official source before applying. Tidepool is independent and not affiliated with UC San Diego.</p>
+  </main>
+  <script>
+    // TODO: Replace this placeholder with the deployed Worker URL.
+    const MCP_ENDPOINT = "https://tidepool-mcp.<account>.workers.dev/mcp";
+    document.getElementById("mcp-endpoint").textContent = MCP_ENDPOINT;
+    document.getElementById("deployment-status").hidden = !MCP_ENDPOINT.includes("<account>");
+    document.getElementById("cursor-config").textContent = JSON.stringify({
+      mcpServers: { tidepool: { url: MCP_ENDPOINT } },
+    }, null, 2);
+  </script>
+</body>
+</html>
