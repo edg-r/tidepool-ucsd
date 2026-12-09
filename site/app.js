@@ -1042,8 +1042,8 @@ function renderShell(view) {
       <div class="hero__content">
         <div class="hero__text">
           <h1 id="hero-h">Scholarships, fellowships, and other sea creatures.</h1>
-          <p class="hero__lede">Plus grants, awards, travel funds, paid research, and stipended student roles, each checked against its official page.</p>
-          <p class="pool__hint"><span class="pool__hint-long">Catch the funding before the tide comes in. The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</span><span class="pool__hint-short">Catch the funding before the tide comes in. Tap a creature.</span></p>
+          <p class="hero__lede">Catch the funding before the tide comes in. Grants, travel funds, paid research, and stipended roles wash in all year, each checked against its official page.</p>
+          <p class="pool__hint"><span class="pool__hint-long">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</span><span class="pool__hint-short">Creatures are listings closing soon. Tap one.</span></p>
         </div>
         <div class="pool__search" role="search">
           <label for="f-q">Search listings</label>
