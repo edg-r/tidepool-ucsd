@@ -1041,7 +1041,7 @@ function renderShell(view) {
       <div class="pool" aria-hidden="true"></div>
       <div class="hero__content">
         <div class="hero__text">
-          <h1 id="hero-h">UC San Diego money that isn’t on Handshake.</h1>
+          <h1 id="hero-h">Money is hard to find. Look in the tidepool.</h1>
           <p class="hero__lede">Fellowships, grants, scholarships, travel funds, paid research, and stipended student roles, each checked against its official page.</p>
           <p class="pool__hint"><span class="pool__hint-long">The creatures in this pool are real listings closing soonest. Hover over one or tap it to read its label, then pick it to find it in the list below.</span><span class="pool__hint-short">Creatures are listings closing soon. Tap one.</span></p>
         </div>
@@ -1549,7 +1549,7 @@ function route() {
     if (target) { target.scrollIntoView({ block: 'start' }); target.querySelector('h2').setAttribute('tabindex', '-1'); target.querySelector('h2').focus({ preventScroll: true }); return setNav(nav); }
   } else if (parts[0] === 'submit') { nav = 'submit'; renderForm(null); }
   else if (parts[0] === 'about') { nav = 'about'; renderAbout(); }
-  else { document.title = `${CONFIG.SITE_NAME}: UC San Diego money beyond Handshake`; renderShell('list'); }
+  else { document.title = `${CONFIG.SITE_NAME}: student funding that is hard to find`; renderShell('list'); }
   setNav(nav);
   document.body.classList.toggle('on-pool', !!$('#hero'));
   const h = $('#page-h');
