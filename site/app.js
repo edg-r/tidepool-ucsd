@@ -259,9 +259,182 @@ function card(r) {
         ${tideMark(r)}
         ${intlTag(r)}
         <span class="stone__checked">${verified ? 'Checked ' + esc(fmtDate(verified)) : 'Not yet checked'}</span>
+        ${calMenu(r, true)}
       </div>
     </div>
   </li>`;
+}
+
+/* ---------- Add to calendar ----------
+   One deadline: a Google Calendar link or an .ics file made in the browser.
+   Whole calendars: feeds built by scripts/build_ics.py and served from /calendars/. */
+const FEED_BASE = 'https://edg-r.github.io/tidepool-ucsd/calendars/';
+const SITE_URL = 'https://edg-r.github.io/tidepool-ucsd/';
+const FEEDS = { all: 'All deadlines', undergraduate: 'Undergrad', masters: "Master's", phd: 'PhD', professional: 'Professional' };
+const CAL_CAVEAT = 'Deadlines change. Confirm the date on the official page before you plan around it.';
+const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+const hasFutureDeadline = (r) => !!(r._deadline && r._deadline >= TODAY);
+const calIcon = '<svg class="calbtn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.5c0-1 .8-1.8 1.8-1.8h10.4c1 0 1.8.8 1.8 1.8v11.3c0 1-.8 1.8-1.8 1.8H6.8c-1 0-1.8-.8-1.8-1.8z"/><path d="M8.5 3v3.4M15.5 3v3.4"/><path d="M7.5 13.6c1.2 0 1.2-1.1 2.4-1.1s1.2 1.1 2.4 1.1 1.2-1.1 2.4-1.1 1.2 1.1 2.4 1.1"/></svg>';
+
+function calDescription(r) {
+  const amount = r.amount_text || (r._amount !== null ? fmtMoney(r._amount) : 'Not published');
+  return [`Amount: ${amount}`, `Sponsor: ${r.sponsor || ''}`, r.deadline_text ? `Deadline details: ${r.deadline_text}` : '',
+    `Official page: ${r.source_url || ''}`, CAL_CAVEAT, `Tidepool listing: ${SITE_URL}#/o/${r.id}`].filter(Boolean).join('\n');
+}
+
+function googleCalUrl(r) {
+  const end = new Date(r._deadline); end.setDate(end.getDate() + 1);
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: `Deadline: ${plainTitle(r.title)}`, dates: `${ymd(r._deadline)}/${ymd(end)}`, details: calDescription(r) });
+  return `https://calendar.google.com/calendar/render?${p.toString()}`;
+}
+
+/* RFC 5545 text: escape \ ; , and newlines, then fold lines at 75 octets without splitting a character. */
+const icsText = (s) => String(s).replace(/\r\n?/g, '\n').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+function icsFold(line) {
+  const enc = new TextEncoder(), out = [];
+  let cur = '', size = 0;
+  for (const ch of line) {
+    const n = enc.encode(ch).length;
+    if (size + n > 75) { out.push(cur); cur = ' '; size = 1; }
+    cur += ch; size += n;
+  }
+  out.push(cur);
+  return out.join('\r\n');
+}
+function icsFor(r) {
+  const end = new Date(r._deadline); end.setDate(end.getDate() + 1);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const title = plainTitle(r.title);
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tidepool//UC San Diego deadlines//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', `UID:${r.id}@tidepool`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${ymd(r._deadline)}`, `DTEND;VALUE=DATE:${ymd(end)}`,
+    `SUMMARY:${icsText(`Deadline: ${title}`)}`, `DESCRIPTION:${icsText(calDescription(r))}`,
+    ...(isUrl(r.source_url) ? [`URL:${r.source_url}`] : []), 'TRANSP:TRANSPARENT',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(`One week left: ${title}`)}`, 'TRIGGER:-P7D', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'];
+  return lines.map((l) => icsFold(l) + '\r\n').join('');
+}
+function downloadIcs(r) {
+  const url = URL.createObjectURL(new Blob([icsFor(r)], { type: 'text/calendar;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `${slugify(r.title) || 'deadline'}.ics`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  announce('Calendar file downloaded');
+}
+
+/* The menu button. `compact` is the small version that sits in a stone's foot. */
+function calMenu(r, compact) {
+  if (!hasFutureDeadline(r)) return compact ? '' : '<p class="calnone">No date posted yet</p>';
+  const id = `cal-${r._h.toString(36)}${compact ? '-s' : ''}`;
+  return `<div class="calmenu${compact ? ' calmenu--compact' : ''}" data-cal="${esc(r.id)}">
+    <button type="button" class="${compact ? 'calbtn' : 'btn btn--ghost'}" aria-haspopup="true" aria-expanded="false" aria-controls="${id}">${calIcon}Add to calendar${compact ? `<span class="sr-only">: ${esc(plainTitle(r.title))}</span>` : ''}</button>
+    <ul class="calmenu__list" id="${id}" role="menu" aria-label="Add the deadline to a calendar" hidden>
+      <li role="none"><a role="menuitem" tabindex="-1" href="${esc(googleCalUrl(r))}" target="_blank" rel="noopener">Google Calendar<span class="sr-only"> (opens in a new tab)</span></a></li>
+      <li role="none"><button role="menuitem" tabindex="-1" type="button" data-ics>Apple Calendar <small>.ics file</small></button></li>
+      <li role="none"><button role="menuitem" tabindex="-1" type="button" data-ics>Outlook or other <small>.ics file</small></button></li>
+    </ul>
+  </div>`;
+}
+
+function closeCalMenus(except) {
+  document.querySelectorAll('.calmenu.is-open').forEach((m) => {
+    if (m === except) return;
+    m.classList.remove('is-open');
+    m.closest('.stone')?.classList.remove('has-menu');
+    m.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'false');
+    m.querySelector('[role="menu"]').hidden = true;
+  });
+}
+function openCalMenu(m, focusIndex = 0) {
+  closeCalMenus(m);
+  m.classList.add('is-open');
+  m.closest('.stone')?.classList.add('has-menu');
+  m.querySelector('[aria-expanded]').setAttribute('aria-expanded', 'true');
+  const list = m.querySelector('[role="menu"]');
+  list.hidden = false;
+  const items = [...list.querySelectorAll('[role="menuitem"]')];
+  m.classList.remove('calmenu--flip');
+  if (list.getBoundingClientRect().right > document.documentElement.clientWidth - 8) m.classList.add('calmenu--flip');
+  items[(focusIndex + items.length) % items.length].focus();
+}
+/* One set of listeners for every menu on every view. */
+function bindCalMenus() {
+  document.addEventListener('click', (e) => {
+    const m = e.target.closest('.calmenu');
+    if (!m) { closeCalMenus(); return; }
+    const btn = e.target.closest('[aria-expanded]');
+    if (btn) { e.preventDefault(); if (m.classList.contains('is-open')) closeCalMenus(); else openCalMenu(m); return; }
+    const item = e.target.closest('[role="menuitem"]');
+    if (!item) return;
+    const r = INDEX.get(m.dataset.cal);
+    if (item.hasAttribute('data-ics') && r) downloadIcs(r);
+    closeCalMenus();
+    m.querySelector('[aria-expanded]').focus();
+  });
+  document.addEventListener('keydown', (e) => {
+    const m = e.target.closest && e.target.closest('.calmenu');
+    if (!m) return;
+    const btn = m.querySelector('[aria-expanded]');
+    const items = [...m.querySelectorAll('[role="menuitem"]')];
+    const i = items.indexOf(e.target);
+    if (e.target === btn && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openCalMenu(m, e.key === 'ArrowUp' ? -1 : 0); return; }
+    if (i < 0) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeCalMenus(); btn.focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+    else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+    else if (e.key === 'Tab') closeCalMenus();
+    else if (e.key === ' ' && e.target.tagName === 'A') { e.preventDefault(); e.target.click(); }
+  });
+  document.addEventListener('focusout', (e) => {
+    const m = e.target.closest && e.target.closest('.calmenu.is-open');
+    if (m && e.relatedTarget && !m.contains(e.relatedTarget)) closeCalMenus();
+  });
+}
+
+/* Subscribe: a whole feed that updates itself. Shown on the Calendar view. */
+function feedUrls(key) {
+  const https = `${FEED_BASE}${key}.ics`;
+  const webcal = https.replace(/^https:/, 'webcal:');
+  return { https, webcal, google: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}` };
+}
+function subscribePanel() {
+  const pick = state.aud.length === 1 && FEEDS[state.aud[0]] ? state.aud[0] : 'all';
+  const u = feedUrls(pick);
+  return `<section class="subscribe" aria-labelledby="sub-h">
+    <h2 id="sub-h">Subscribe to deadlines</h2>
+    <p>Add a calendar that keeps itself current. New and changed deadlines show up within a day, each with a reminder a week before.</p>
+    <fieldset class="subscribe__pick"><legend>Which deadlines</legend>
+      <div class="pebbles">${Object.entries(FEEDS).map(([k, v]) => `<label class="pebble"><input type="radio" name="feed" value="${k}"${k === pick ? ' checked' : ''}><span>${esc(v)}</span></label>`).join('')}</div>
+    </fieldset>
+    <div class="subscribe__actions">
+      <a class="btn" data-feed="webcal" href="${esc(u.webcal)}">Subscribe in Apple Calendar</a>
+      <a class="btn btn--ghost" data-feed="google" href="${esc(u.google)}" target="_blank" rel="noopener">Add to Google Calendar<span class="sr-only"> (opens in a new tab)</span></a>
+      <button type="button" class="btn btn--ghost" data-feed-copy>Copy link</button>
+    </div>
+    <p class="hint subscribe__url">For Outlook or another app, subscribe from a URL: <code data-feed="https">${esc(u.https)}</code></p>
+  </section>`;
+}
+function bindSubscribe(root) {
+  const panel = root.querySelector('.subscribe');
+  if (!panel) return;
+  const current = () => feedUrls(panel.querySelector('input[name="feed"]:checked').value);
+  panel.addEventListener('change', () => {
+    const u = current();
+    panel.querySelector('[data-feed="webcal"]').href = u.webcal;
+    panel.querySelector('[data-feed="google"]').href = u.google;
+    panel.querySelector('[data-feed="https"]').textContent = u.https;
+  });
+  panel.querySelector('[data-feed-copy]').addEventListener('click', async (e) => {
+    const btn = e.currentTarget, url = current().https;
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch { /* clipboard blocked: select the text instead */ }
+    if (!ok) { const r = document.createRange(); r.selectNodeContents(panel.querySelector('[data-feed="https"]')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    btn.textContent = ok ? 'Link copied' : 'Link selected, press Copy';
+    announce(ok ? 'Calendar link copied' : 'Link selected. Copy it with your keyboard.');
+    setTimeout(() => { btn.textContent = 'Copy link'; }, 2400);
+  });
 }
 
 /* ---------- Tide table (deadlines per month, next 12 months) ---------- */
@@ -911,6 +1084,7 @@ function updateResults(list = applyFilters(), redrawTide = true) {
     slot.innerHTML = `<div class="empty"><h2>Nothing in the pool matches.</h2><p>Remove a filter or shorten your search. If you know of money that belongs here, <a href="#/submit">submit it</a>.</p><button type="button" class="btn btn--ghost" data-clear>Clear all filters</button></div>`;
   } else if (shellView === 'calendar') {
     slot.innerHTML = calendarBody(list);
+    bindSubscribe(slot);
   } else {
     slot.innerHTML = `<ul class="results">${list.map(card).join('')}</ul>`;
   }
@@ -936,7 +1110,7 @@ function calendarBody(list) {
       <h2 id="mh-undated">Rolling or no fixed date <small>${undated.length}</small></h2>
       <ul class="cal-list">${undated.map((r) => `<li class="cal-item"><span class="cal-day cal-day--projected" aria-hidden="true"></span>${glyph(r.category)}<div><a href="#/o/${encodeURIComponent(r.id)}">${esc(r.title)}</a><p>${esc(r.deadline_text || 'Check the official page for timing')}</p></div></li>`).join('')}</ul>
     </section>` : '';
-  return `<p class="hint cal-note">Dates marked “expected” repeat last year’s deadline. Confirm on the official page before planning around them.</p>${months}${und}`;
+  return `${subscribePanel()}<p class="hint cal-note">Dates marked “expected” repeat last year’s deadline. Confirm on the official page before planning around them.</p>${months}${und}`;
 }
 
 let qTimer = null;
@@ -1025,6 +1199,7 @@ function renderDetail(id) {
     <div class="links">
       ${r.apply_url ? `<a class="btn" href="${safeHref(r.apply_url)}" target="_blank" rel="noopener">Apply on the official site<span class="sr-only"> (opens in a new tab)</span></a>` : ''}
       <a class="btn ${r.apply_url ? 'btn--ghost' : ''}" href="${safeHref(r.source_url)}" target="_blank" rel="noopener">Read the official page<span class="sr-only"> (opens in a new tab)</span></a>
+      ${calMenu(r, false)}
     </div>
     <dl class="facts">
       ${factRow('Type', esc(CATEGORY[r.category] || r.category))}
@@ -1340,6 +1515,8 @@ function renderAbout() {
     <h2>How each listing is checked</h2>
     <p>Every listing links to an official page from the university or the sponsor, and shows the date someone last checked it against that page. Amounts and deadlines come straight from that page. When the page does not say, the listing says so instead of guessing.</p>
     <p>Deadlines change from year to year. The calendar places recurring awards on last year’s date and marks them “expected”. Always confirm on the official page before you plan around a date.</p>
+    <h2>Deadlines in your own calendar</h2>
+    <p>Every listing with a posted date has an “Add to calendar” button for Google Calendar, Apple Calendar, or Outlook. To follow every deadline at once, <a href="#/calendar">subscribe from the Calendar page</a>. You can pick all deadlines or only those for undergraduates, master’s, PhD, or professional students. Subscribed calendars refresh on their own about once a day, and each deadline comes with a reminder a week ahead.</p>
     <h2>How to add or fix a listing</h2>
     <p>Anyone can <a href="#/submit">submit an opportunity</a>, and every listing has “Suggest an edit” and “Report closed or broken” buttons. These open a public issue on GitHub. A maintainer checks the change against the official page before it goes live. There are no accounts on this site and it stores nothing about you.</p>
     <div class="callout"><p><strong>Independent and student-run.</strong> Tidepool is not an official UC San Diego website. It is not affiliated with, sponsored by, or endorsed by the University of California. University names appear only to describe where each opportunity comes from.</p></div>
@@ -1462,6 +1639,7 @@ async function boot() {
   makeCaustics();
   bindRipples();
   bindWaves();
+  bindCalMenus();
   try {
     let records;
     if (Array.isArray(window.__TIDEPOOL_DATA__)) records = window.__TIDEPOOL_DATA__;

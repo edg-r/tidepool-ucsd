@@ -732,3 +732,58 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, .toolbar__count:focus { outlin
 /* AI connector page: long addresses and the config block wrap or scroll inside the page. */
 .prose code { overflow-wrap: anywhere; }
 .prose pre { max-width: 100%; overflow-x: auto; }
+
+/* ---------- Add to calendar ----------
+   The menu is a flat stone lifted off the pool floor: same sheen and lopsided outline as the deadline band. */
+.calmenu { position: relative; display: inline-flex; }
+.calbtn__icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.calmenu__list {
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 30; min-width: 15.5rem; max-width: calc(100vw - 2 * var(--gutter));
+  list-style: none; margin: 0; padding: 8px;
+  background: radial-gradient(120% 90% at 14% 0%, var(--sheen), transparent 50%), var(--stone);
+  border-radius: 26px 32px 22px 34px / 30px 22px 34px 26px;
+  box-shadow: inset 0 2px 0 var(--rim-light), 0 0 0 1px var(--stone-line), 0 22px 30px -18px rgba(var(--shadow), 0.85);
+  transform-origin: 24px 0;
+}
+.calmenu--flip .calmenu__list { left: auto; right: 0; transform-origin: calc(100% - 24px) 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .calmenu__list:not([hidden]) { animation: calmenu-surface 0.22s cubic-bezier(.2, .9, .3, 1.15); }
+  @keyframes calmenu-surface { from { opacity: 0; transform: translateY(-6px) scale(0.96); } }
+}
+.calmenu__list [role="menuitem"] {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 14px; width: 100%;
+  padding: 10px 14px; border: 0; background: none; cursor: pointer; text-align: left;
+  color: var(--ink); font-weight: 700; font-size: var(--step--1); text-decoration: none;
+  border-radius: 18px 22px 16px 20px / 20px 16px 22px 18px;
+}
+.calmenu__list [role="menuitem"]:hover, .calmenu__list [role="menuitem"]:focus-visible { background: rgba(var(--shadow), 0.08); }
+.calmenu__list [role="menuitem"]:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.calmenu__list small { font-weight: 400; color: var(--ink-2); font-size: 0.8125rem; }
+.btn .calbtn__icon { margin-left: -4px; }
+
+/* Compact version in a stone's foot. It sits above the stone's full-card link. */
+.calmenu--compact { z-index: 2; }
+.calbtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 11px 3px 8px; cursor: pointer;
+  background: transparent; border: 0; color: var(--ink); font-size: 0.8125rem; font-weight: 700;
+  border-radius: 14px 18px 13px 17px / 16px 13px 18px 14px; box-shadow: 0 0 0 1px var(--stone-line);
+  transition: background-color 0.2s;
+}
+.calbtn .calbtn__icon { width: 17px; height: 17px; }
+.calbtn:hover, .calmenu.is-open .calbtn { background: rgba(var(--shadow), 0.08); }
+.stone.has-menu { content-visibility: visible; z-index: 4; }
+
+.calnone { display: inline-flex; align-items: center; margin: 0; color: var(--ink-2); font-size: var(--step--1); font-style: italic; }
+
+/* Subscribe panel on the Calendar view */
+.subscribe {
+  margin: 18px 0 8px; padding: 22px 24px 16px; max-width: 760px; background: var(--sand);
+  border-radius: 30px 38px 26px 40px / 34px 26px 40px 30px; box-shadow: 0 0 0 1px var(--stone-line);
+}
+.subscribe h2 { font-size: var(--step-2); margin-bottom: 6px; }
+.subscribe > p { max-width: 60ch; }
+.subscribe__pick { border: 0; margin: 14px 0 16px; padding: 0; min-width: 0; }
+.subscribe__pick legend { font-weight: 700; font-size: var(--step--1); margin-bottom: 8px; padding: 0; }
+.subscribe__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.subscribe__url { margin: 14px 0 0; }
+.subscribe__url code { display: block; margin-top: 2px; overflow-wrap: anywhere; font-size: 0.8125rem; color: var(--ink); }
